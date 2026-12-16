@@ -1,0 +1,123 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="Model.BaseEntity" Collapsed="true">
+    <Position X="9" Y="1.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgA=</HashCode>
+      <FileName>Model\BaseEntity.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.Exercise" Collapsed="true">
+    <Position X="7.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAQAABAAAAgQAAAIAAAAAAAAgAAAAAAAAAAAAAAEgA=</HashCode>
+      <FileName>Model\Exercise.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.ExerciseSet" Collapsed="true">
+    <Position X="4.5" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAEABAABAAAAAEAAAABAEAAIADAACAAwAAIAAAAAAAQ=</HashCode>
+      <FileName>Model\ExerciseSet.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.ExerciseSetsList" Collapsed="true">
+    <Position X="2.5" Y="0.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAAAACgAAAAAAAAAAAAgAAAAAAAAAAAAAAAAgAAAgAA=</HashCode>
+      <FileName>Model\ExerciseSetsList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.ExercisesList" Collapsed="true">
+    <Position X="7.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAABAAAAIgAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\ExercisesList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.TrainerComment" Collapsed="true">
+    <Position X="9.75" Y="2.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAABAAABAQAIAQAACAAAIAAAASAAAAEAAAAAAAAAAA=</HashCode>
+      <FileName>Model\TrainerComment.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.TrainerCommentsList" Collapsed="true">
+    <Position X="8.5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAABAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\TrainerCommentsList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.User" Collapsed="true">
+    <Position X="10.5" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AACAAAAAACAAAIAgEACAAJAAAACAAAAAAAAAAAAAgAA=</HashCode>
+      <FileName>Model\User.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.UsersList" Collapsed="true">
+    <Position X="4.25" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIBAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\UsersList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.WeeklySchedule" Collapsed="true">
+    <Position X="2.75" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAgBAAABAQAAAAAAAAAAAAAAAQAAAAEAAAEAAAAIAA=</HashCode>
+      <FileName>Model\WeeklySchedule.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.WeeklySchedulesList" Collapsed="true">
+    <Position X="6.5" Y="0.75" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAAAAAAAAAAAAQAIAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\WeeklySchedulesList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.Workout" Collapsed="true">
+    <Position X="2" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQAAAAEAgAAAAIAAAAAAAAgAACAAAAAAAAAABAAAAAQ=</HashCode>
+      <FileName>Model\Workout.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.WorkoutExercise" Collapsed="true">
+    <Position X="6.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABBAAAAAQAAQAAAAEBQAAAAEAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\WorkoutExercise.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.WorkoutExercisesList" Collapsed="true">
+    <Position X="9" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAABAAAAACAAAAAAAAAAAAAAAACAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\WorkoutExercisesList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.WorkoutSession" Collapsed="true">
+    <Position X="2.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAABAAAAAQAAAAAAAAIAAAAGAQAABAEAAAAAAAAAAA=</HashCode>
+      <FileName>Model\WorkoutSession.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.WorkoutSessionsList" Collapsed="true">
+    <Position X="4.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAABAAAAAAAIAAQAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\WorkoutSessionsList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.WorkoutsList" Collapsed="true">
+    <Position X="0.75" Y="2" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\WorkoutsList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
