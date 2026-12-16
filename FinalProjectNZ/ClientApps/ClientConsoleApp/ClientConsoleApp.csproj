@@ -77,13 +77,20 @@
     <Compile Include="Model\WorkoutsList.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ViewModel\BaseDB.cs" />
+    <Compile Include="ViewModel\ExerciseDB.cs" />
+    <Compile Include="ViewModel\ExerciseSetDB.cs" />
+    <Compile Include="ViewModel\TrainerCommentDB.cs" />
+    <Compile Include="ViewModel\UserDB.cs" />
+    <Compile Include="ViewModel\WeeklyScheduleDB.cs" />
+    <Compile Include="ViewModel\WorkoutDB.cs" />
+    <Compile Include="ViewModel\WorkoutExerciseDB.cs" />
+    <Compile Include="ViewModel\WorkoutSessionDB.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="ViewModel\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <Content Include="App_Data\GymTrackerDB.mdf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
