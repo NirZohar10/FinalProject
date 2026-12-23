@@ -63,6 +63,7 @@
     <Compile Include="Model\ExerciseSet.cs" />
     <Compile Include="Model\ExerciseSetsList.cs" />
     <Compile Include="Model\ExercisesList.cs" />
+    <Compile Include="Model\Person.cs" />
     <Compile Include="Model\TrainerComment.cs" />
     <Compile Include="Model\TrainerCommentsList.cs" />
     <Compile Include="Model\User.cs" />

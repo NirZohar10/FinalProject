@@ -1,5 +1,4 @@
-﻿using Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,25 +6,11 @@ using System.Threading.Tasks;
 
 namespace Model
 {
-    public class User : BaseEntity
+    public class User : Person
     {
-        private string fullName;
-        private string email;
         private string passwordHash;
         private string role;
         private User trainer;
-
-        public string FullName
-        {
-            get { return fullName; }
-            set { fullName = value; }
-        }
-
-        public string Email
-        {
-            get { return email; }
-            set { email = value; }
-        }
 
         public string PasswordHash
         {
