@@ -12,31 +12,31 @@ namespace ClientConsoleApp
     {
         static void Main(string[] args)
         {
-            UserDB userDB = new UserDB();
-            ExerciseDB exerciseDB = new ExerciseDB();
-            WorkoutDB workoutDB = new WorkoutDB();
-            WorkoutExerciseDB workoutExerciseDB = new WorkoutExerciseDB();
-            WorkoutSessionDB workoutSessionDB = new WorkoutSessionDB();
-            ExerciseSetDB exerciseSetDB = new ExerciseSetDB();
-            WeeklyScheduleDB weeklyScheduleDB = new WeeklyScheduleDB();
-            TrainerCommentDB trainerCommentDB = new TrainerCommentDB();
+            ExerciseDB db = new ExerciseDB();
 
-            Console.WriteLine("Users: " + userDB.SelectAll().Count);
-            Console.WriteLine("Exercises: " + exerciseDB.SelectAll().Count);
-            Console.WriteLine("Workouts: " + workoutDB.SelectAll().Count);
-            Console.WriteLine("WorkoutExercises: " + workoutExerciseDB.SelectAll().Count);
-            Console.WriteLine("WorkoutSessions: " + workoutSessionDB.SelectAll().Count);
-            Console.WriteLine("ExerciseSets: " + exerciseSetDB.SelectAll().Count);
-            Console.WriteLine("WeeklySchedules: " + weeklyScheduleDB.SelectAll().Count);
-            Console.WriteLine("TrainerComments: " + trainerCommentDB.SelectAll().Count);
+            Exercise e1 = new Exercise();
+            e1.ExerciseName = "Rollback Test";
+            e1.MuscleGroup = "Chest";
 
-            Console.WriteLine();
+            Exercise e2 = new Exercise();
+            e2.ExerciseName = null;
+            e2.MuscleGroup = "Back";
 
-            Workout workout = workoutDB.SelectById(1);
+            db.Insert(e1);
+            db.Insert(e2);
 
-            Console.WriteLine(workout.WorkoutName);
-            Console.WriteLine(workout.CreatedByTrainer.FullName);
-            Console.WriteLine(workout.AssignedTrainee.FullName);
+            try
+            {
+                db.SaveChanges();
+            }
+            catch (Exception)
+            {
+                Console.WriteLine("Rollback successful");
+                db.ClearChanges();
+            }
+
+            Console.WriteLine("Exercise ID: " + e1.Id);
+            Console.WriteLine("Total Exercises: " + db.SelectAll().Count);
 
             Console.ReadLine();
         }
