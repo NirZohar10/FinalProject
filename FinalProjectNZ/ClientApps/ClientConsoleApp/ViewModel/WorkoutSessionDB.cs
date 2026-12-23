@@ -18,7 +18,7 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            WorkoutSession workoutSession = (WorkoutSession)entity;
+            WorkoutSession workoutSession = entity as WorkoutSession;
             workoutSession.Id = (int)reader["Id"];
             workoutSession.Workout = new WorkoutDB().SelectById((int)reader["WorkoutId"]);
             workoutSession.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
@@ -38,21 +38,21 @@ namespace ViewModel
         public WorkoutSession SelectById(int id)
         {
             command.CommandText = "SELECT * FROM WorkoutSessionsTbl WHERE Id = @Id";
-            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+            command.Parameters.AddWithValue("@Id", id);
             return new WorkoutSessionsList(base.Select()).FirstOrDefault();
         }
 
         public WorkoutSessionsList SelectByWorkout(int workoutId)
         {
             command.CommandText = "SELECT * FROM WorkoutSessionsTbl WHERE WorkoutId = @WorkoutId";
-            command.Parameters.Add("@WorkoutId", SqlDbType.Int).Value = workoutId;
+            command.Parameters.AddWithValue("@WorkoutId", workoutId);
             return new WorkoutSessionsList(base.Select());
         }
 
         public WorkoutSessionsList SelectByTrainee(int traineeId)
         {
             command.CommandText = "SELECT * FROM WorkoutSessionsTbl WHERE TraineeId = @TraineeId ORDER BY WorkoutDate DESC";
-            command.Parameters.Add("@TraineeId", SqlDbType.Int).Value = traineeId;
+            command.Parameters.AddWithValue("@TraineeId", traineeId);
             return new WorkoutSessionsList(base.Select());
         }
 
@@ -66,35 +66,35 @@ namespace ViewModel
 
         protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
-            WorkoutSession workoutSession = (WorkoutSession)entity;
+            WorkoutSession workoutSession = entity as WorkoutSession;
             cmd.CommandText = "INSERT INTO WorkoutSessionsTbl (WorkoutId, TraineeId, WorkoutDate, IsCompleted) " +
                 "VALUES (@WorkoutId, @TraineeId, @WorkoutDate, @IsCompleted)";
-            AddParameter(cmd, "@WorkoutId", SqlDbType.Int, RequiredId(workoutSession.Workout));
-            AddParameter(cmd, "@TraineeId", SqlDbType.Int, RequiredId(workoutSession.Trainee));
-            AddParameter(cmd, "@WorkoutDate", SqlDbType.DateTime, workoutSession.WorkoutDate);
-            AddParameter(cmd, "@IsCompleted", SqlDbType.Bit, workoutSession.IsCompleted);
+            cmd.Parameters.AddWithValue("@WorkoutId", workoutSession.Workout.Id);
+            cmd.Parameters.AddWithValue("@TraineeId", workoutSession.Trainee.Id);
+            cmd.Parameters.AddWithValue("@WorkoutDate", workoutSession.WorkoutDate);
+            cmd.Parameters.AddWithValue("@IsCompleted", workoutSession.IsCompleted);
         }
 
         protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
-            WorkoutSession workoutSession = (WorkoutSession)entity;
+            WorkoutSession workoutSession = entity as WorkoutSession;
             cmd.CommandText = "UPDATE WorkoutSessionsTbl SET " +
                 "WorkoutId = @WorkoutId, " +
                 "TraineeId = @TraineeId, " +
                 "WorkoutDate = @WorkoutDate, " +
                 "IsCompleted = @IsCompleted " +
                 "WHERE Id = @Id";
-            AddParameter(cmd, "@WorkoutId", SqlDbType.Int, RequiredId(workoutSession.Workout));
-            AddParameter(cmd, "@TraineeId", SqlDbType.Int, RequiredId(workoutSession.Trainee));
-            AddParameter(cmd, "@WorkoutDate", SqlDbType.DateTime, workoutSession.WorkoutDate);
-            AddParameter(cmd, "@IsCompleted", SqlDbType.Bit, workoutSession.IsCompleted);
-            AddParameter(cmd, "@Id", SqlDbType.Int, workoutSession.Id);
+            cmd.Parameters.AddWithValue("@WorkoutId", workoutSession.Workout.Id);
+            cmd.Parameters.AddWithValue("@TraineeId", workoutSession.Trainee.Id);
+            cmd.Parameters.AddWithValue("@WorkoutDate", workoutSession.WorkoutDate);
+            cmd.Parameters.AddWithValue("@IsCompleted", workoutSession.IsCompleted);
+            cmd.Parameters.AddWithValue("@Id", workoutSession.Id);
         }
 
         protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             cmd.CommandText = "DELETE FROM WorkoutSessionsTbl WHERE Id = @Id";
-            AddParameter(cmd, "@Id", SqlDbType.Int, entity.Id);
+            cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
     }
 }

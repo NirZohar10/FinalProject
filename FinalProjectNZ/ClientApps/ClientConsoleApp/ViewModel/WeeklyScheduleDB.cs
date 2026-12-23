@@ -18,7 +18,7 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            WeeklySchedule weeklySchedule = (WeeklySchedule)entity;
+            WeeklySchedule weeklySchedule = entity as WeeklySchedule;
             weeklySchedule.Id = (int)reader["Id"];
             weeklySchedule.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
             weeklySchedule.Workout = new WorkoutDB().SelectById((int)reader["WorkoutId"]);
@@ -38,21 +38,21 @@ namespace ViewModel
         public WeeklySchedule SelectById(int id)
         {
             command.CommandText = "SELECT * FROM WeeklySchedulesTbl WHERE Id = @Id";
-            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+            command.Parameters.AddWithValue("@Id", id);
             return new WeeklySchedulesList(base.Select()).FirstOrDefault();
         }
 
         public WeeklySchedulesList SelectByTrainee(int traineeId)
         {
             command.CommandText = "SELECT * FROM WeeklySchedulesTbl WHERE TraineeId = @TraineeId ORDER BY DayOfWeek";
-            command.Parameters.Add("@TraineeId", SqlDbType.Int).Value = traineeId;
+            command.Parameters.AddWithValue("@TraineeId", traineeId);
             return new WeeklySchedulesList(base.Select());
         }
 
         public WeeklySchedulesList SelectByDay(int day)
         {
             command.CommandText = "SELECT * FROM WeeklySchedulesTbl WHERE DayOfWeek = @Day";
-            command.Parameters.Add("@Day", SqlDbType.Int).Value = day;
+            command.Parameters.AddWithValue("@Day", day);
             return new WeeklySchedulesList(base.Select());
         }
 
@@ -60,35 +60,41 @@ namespace ViewModel
 
         protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
-            WeeklySchedule weeklySchedule = (WeeklySchedule)entity;
+            WeeklySchedule weeklySchedule = entity as WeeklySchedule;
             cmd.CommandText = "INSERT INTO WeeklySchedulesTbl (TraineeId, WorkoutId, DayOfWeek, Notes) " +
                 "VALUES (@TraineeId, @WorkoutId, @DayOfWeek, @Notes)";
-            AddParameter(cmd, "@TraineeId", SqlDbType.Int, RequiredId(weeklySchedule.Trainee));
-            AddParameter(cmd, "@WorkoutId", SqlDbType.Int, RequiredId(weeklySchedule.Workout));
-            AddParameter(cmd, "@DayOfWeek", SqlDbType.Int, weeklySchedule.DayOfWeek);
-            AddParameter(cmd, "@Notes", SqlDbType.NVarChar, weeklySchedule.Notes, 500);
+            cmd.Parameters.AddWithValue("@TraineeId", weeklySchedule.Trainee.Id);
+            cmd.Parameters.AddWithValue("@WorkoutId", weeklySchedule.Workout.Id);
+            cmd.Parameters.AddWithValue("@DayOfWeek", weeklySchedule.DayOfWeek);
+            if (weeklySchedule.Notes == null)
+                cmd.Parameters.AddWithValue("@Notes", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Notes", weeklySchedule.Notes);
         }
 
         protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
-            WeeklySchedule weeklySchedule = (WeeklySchedule)entity;
+            WeeklySchedule weeklySchedule = entity as WeeklySchedule;
             cmd.CommandText = "UPDATE WeeklySchedulesTbl SET " +
                 "TraineeId = @TraineeId, " +
                 "WorkoutId = @WorkoutId, " +
                 "DayOfWeek = @DayOfWeek, " +
                 "Notes = @Notes " +
                 "WHERE Id = @Id";
-            AddParameter(cmd, "@TraineeId", SqlDbType.Int, RequiredId(weeklySchedule.Trainee));
-            AddParameter(cmd, "@WorkoutId", SqlDbType.Int, RequiredId(weeklySchedule.Workout));
-            AddParameter(cmd, "@DayOfWeek", SqlDbType.Int, weeklySchedule.DayOfWeek);
-            AddParameter(cmd, "@Notes", SqlDbType.NVarChar, weeklySchedule.Notes, 500);
-            AddParameter(cmd, "@Id", SqlDbType.Int, weeklySchedule.Id);
+            cmd.Parameters.AddWithValue("@TraineeId", weeklySchedule.Trainee.Id);
+            cmd.Parameters.AddWithValue("@WorkoutId", weeklySchedule.Workout.Id);
+            cmd.Parameters.AddWithValue("@DayOfWeek", weeklySchedule.DayOfWeek);
+            if (weeklySchedule.Notes == null)
+                cmd.Parameters.AddWithValue("@Notes", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Notes", weeklySchedule.Notes);
+            cmd.Parameters.AddWithValue("@Id", weeklySchedule.Id);
         }
 
         protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             cmd.CommandText = "DELETE FROM WeeklySchedulesTbl WHERE Id = @Id";
-            AddParameter(cmd, "@Id", SqlDbType.Int, entity.Id);
+            cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
     }
 }

@@ -9,7 +9,7 @@ using Model;
 
 namespace ViewModel
 {
-    public class UserDB : BaseDB
+    public class UserDB : PersonDB
     {
         protected override BaseEntity NewEntity()
         {
@@ -18,10 +18,7 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            User user = (User)entity;
-            user.Id = (int)reader["Id"];
-            user.FullName = reader["FullName"].ToString();
-            user.Email = reader["Email"].ToString();
+            User user = base.CreateModel(entity) as User;
             user.PasswordHash = reader["PasswordHash"].ToString();
             user.Role = reader["Role"].ToString();
 
@@ -38,88 +35,122 @@ namespace ViewModel
 
         public UsersList SelectAll()
         {
-            command.CommandText = "SELECT * FROM UsersTbl";
+            command.CommandText = "SELECT u.Id, p.FullName, p.Email, u.PasswordHash, u.Role, u.TrainerId FROM UsersTbl u INNER JOIN PersonTbl p ON u.Id = p.Id";
             return new UsersList(base.Select());
         }
 
         public User SelectById(int id)
         {
-            command.CommandText = "SELECT * FROM UsersTbl WHERE Id = @Id";
-            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+            command.CommandText = "SELECT u.Id, p.FullName, p.Email, u.PasswordHash, u.Role, u.TrainerId FROM UsersTbl u INNER JOIN PersonTbl p ON u.Id = p.Id WHERE u.Id = @Id";
+            command.Parameters.AddWithValue("@Id", id);
             return new UsersList(base.Select()).FirstOrDefault();
         }
 
         public User SelectTrainerById(int id)
         {
-            command.CommandText = "SELECT * FROM UsersTbl WHERE Id = @Id AND Role = 'Trainer'";
-            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+            command.CommandText = "SELECT u.Id, p.FullName, p.Email, u.PasswordHash, u.Role, u.TrainerId FROM UsersTbl u INNER JOIN PersonTbl p ON u.Id = p.Id WHERE u.Id = @Id AND u.Role = 'Trainer'";
+            command.Parameters.AddWithValue("@Id", id);
             return new UsersList(base.Select()).FirstOrDefault();
         }
 
         public UsersList SelectByName(string name)
         {
-            command.CommandText = "SELECT * FROM UsersTbl WHERE FullName = @Name";
-            command.Parameters.Add("@Name", SqlDbType.NVarChar, 100).Value = name;
+            command.CommandText = "SELECT u.Id, p.FullName, p.Email, u.PasswordHash, u.Role, u.TrainerId FROM UsersTbl u INNER JOIN PersonTbl p ON u.Id = p.Id WHERE p.FullName = @Name";
+            command.Parameters.AddWithValue("@Name", name);
             return new UsersList(base.Select());
         }
 
         public User SelectByEmail(string email)
         {
-            command.CommandText = "SELECT * FROM UsersTbl WHERE Email = @Email";
-            command.Parameters.Add("@Email", SqlDbType.NVarChar, 100).Value = email;
+            command.CommandText = "SELECT u.Id, p.FullName, p.Email, u.PasswordHash, u.Role, u.TrainerId FROM UsersTbl u INNER JOIN PersonTbl p ON u.Id = p.Id WHERE p.Email = @Email";
+            command.Parameters.AddWithValue("@Email", email);
             return new UsersList(base.Select()).FirstOrDefault();
         }
 
         public UsersList SelectByRole(string role)
         {
-            command.CommandText = "SELECT * FROM UsersTbl WHERE Role = @Role";
-            command.Parameters.Add("@Role", SqlDbType.NVarChar, 20).Value = role;
+            command.CommandText = "SELECT u.Id, p.FullName, p.Email, u.PasswordHash, u.Role, u.TrainerId FROM UsersTbl u INNER JOIN PersonTbl p ON u.Id = p.Id WHERE u.Role = @Role";
+            command.Parameters.AddWithValue("@Role", role);
             return new UsersList(base.Select());
         }
 
         public UsersList SelectByTrainer(int trainerId)
         {
-            command.CommandText = "SELECT * FROM UsersTbl WHERE TrainerId = @TrainerId";
-            command.Parameters.Add("@TrainerId", SqlDbType.Int).Value = trainerId;
+            command.CommandText = "SELECT u.Id, p.FullName, p.Email, u.PasswordHash, u.Role, u.TrainerId FROM UsersTbl u INNER JOIN PersonTbl p ON u.Id = p.Id WHERE u.TrainerId = @TrainerId";
+            command.Parameters.AddWithValue("@TrainerId", trainerId);
             return new UsersList(base.Select());
         }
 
-        // Create, Update and Delete: build parameterized commands.
+        // Queue the parent and child commands separately.
+        public override void Insert(BaseEntity entity)
+        {
+            CheckEntity(entity);
+            if (entity.Id != 0)
+                throw new ArgumentException("New entities must have Id = 0.");
+
+            if (inserted.Any(item => Object.ReferenceEquals(item.Entity, entity)))
+                throw new InvalidOperationException("Entity already queued for insert.");
+
+            // First PersonTbl creates the Id, then UsersTbl uses it.
+            inserted.Add(new ChangeEntity(base.CreateInsertSQL, entity));
+            inserted.Add(new ChangeEntity(this.CreateInsertSQL, entity));
+        }
+
+        public override void Update(BaseEntity entity)
+        {
+            CheckEntity(entity);
+            if (entity.Id <= 0)
+                throw new ArgumentException("Update requires an existing Id.");
+
+            updated.Add(new ChangeEntity(base.CreateUpdateSQL, entity));
+            updated.Add(new ChangeEntity(this.CreateUpdateSQL, entity));
+        }
+
+        public override void Delete(BaseEntity entity)
+        {
+            CheckEntity(entity);
+            if (entity.Id <= 0)
+                throw new ArgumentException("Delete requires an existing Id.");
+
+            // Delete the child first because of the foreign key.
+            deleted.Add(new ChangeEntity(this.CreateDeleteSQL, entity));
+            deleted.Add(new ChangeEntity(base.CreateDeleteSQL, entity));
+        }
 
         protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
-            User user = (User)entity;
-            cmd.CommandText = "INSERT INTO UsersTbl (FullName, Email, PasswordHash, Role, TrainerId) " +
-                "VALUES (@FullName, @Email, @PasswordHash, @Role, @TrainerId)";
-            AddParameter(cmd, "@FullName", SqlDbType.NVarChar, user.FullName, 100);
-            AddParameter(cmd, "@Email", SqlDbType.NVarChar, user.Email, 100);
-            AddParameter(cmd, "@PasswordHash", SqlDbType.NVarChar, user.PasswordHash, 255);
-            AddParameter(cmd, "@Role", SqlDbType.NVarChar, user.Role, 20);
-            AddParameter(cmd, "@TrainerId", SqlDbType.Int, user.Trainer == null ? (object)DBNull.Value : RequiredId(user.Trainer));
+            User user = entity as User;
+            cmd.CommandText = "INSERT INTO UsersTbl (Id, PasswordHash, Role, TrainerId) " +
+                "VALUES (@Id, @PasswordHash, @Role, @TrainerId)";
+            cmd.Parameters.AddWithValue("@Id", user.Id);
+            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
+            cmd.Parameters.AddWithValue("@Role", user.Role);
+
+            if (user.Trainer == null)
+                cmd.Parameters.AddWithValue("@TrainerId", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@TrainerId", user.Trainer.Id);
         }
 
         protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
-            User user = (User)entity;
-            cmd.CommandText = "UPDATE UsersTbl SET " +
-                "FullName = @FullName, " +
-                "Email = @Email, " +
-                "PasswordHash = @PasswordHash, " +
-                "Role = @Role, " +
-                "TrainerId = @TrainerId " +
-                "WHERE Id = @Id";
-            AddParameter(cmd, "@FullName", SqlDbType.NVarChar, user.FullName, 100);
-            AddParameter(cmd, "@Email", SqlDbType.NVarChar, user.Email, 100);
-            AddParameter(cmd, "@PasswordHash", SqlDbType.NVarChar, user.PasswordHash, 255);
-            AddParameter(cmd, "@Role", SqlDbType.NVarChar, user.Role, 20);
-            AddParameter(cmd, "@TrainerId", SqlDbType.Int, user.Trainer == null ? (object)DBNull.Value : RequiredId(user.Trainer));
-            AddParameter(cmd, "@Id", SqlDbType.Int, user.Id);
+            User user = entity as User;
+            cmd.CommandText = "UPDATE UsersTbl SET PasswordHash = @PasswordHash, " +
+                "Role = @Role, TrainerId = @TrainerId WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
+            cmd.Parameters.AddWithValue("@Role", user.Role);
+            cmd.Parameters.AddWithValue("@Id", user.Id);
+
+            if (user.Trainer == null)
+                cmd.Parameters.AddWithValue("@TrainerId", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@TrainerId", user.Trainer.Id);
         }
 
         protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             cmd.CommandText = "DELETE FROM UsersTbl WHERE Id = @Id";
-            AddParameter(cmd, "@Id", SqlDbType.Int, entity.Id);
+            cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
     }
 }

@@ -18,7 +18,7 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            ExerciseSet exerciseSet = (ExerciseSet)entity;
+            ExerciseSet exerciseSet = entity as ExerciseSet;
             exerciseSet.Id = (int)reader["Id"];
             exerciseSet.WorkoutExercise = new WorkoutExerciseDB().SelectById((int)reader["WorkoutExerciseId"]);
             exerciseSet.WorkoutSession = new WorkoutSessionDB().SelectById((int)reader["WorkoutSessionId"]);
@@ -41,21 +41,21 @@ namespace ViewModel
         public ExerciseSet SelectById(int id)
         {
             command.CommandText = "SELECT * FROM ExerciseSetsTbl WHERE Id = @Id";
-            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+            command.Parameters.AddWithValue("@Id", id);
             return new ExerciseSetsList(base.Select()).FirstOrDefault();
         }
 
         public ExerciseSetsList SelectBySession(int sessionId)
         {
             command.CommandText = "SELECT * FROM ExerciseSetsTbl WHERE WorkoutSessionId = @SessionId ORDER BY WorkoutExerciseId, SetNumber";
-            command.Parameters.Add("@SessionId", SqlDbType.Int).Value = sessionId;
+            command.Parameters.AddWithValue("@SessionId", sessionId);
             return new ExerciseSetsList(base.Select());
         }
 
         public ExerciseSetsList SelectByWorkoutExercise(int workoutExerciseId)
         {
             command.CommandText = "SELECT * FROM ExerciseSetsTbl WHERE WorkoutExerciseId = @WorkoutExerciseId";
-            command.Parameters.Add("@WorkoutExerciseId", SqlDbType.Int).Value = workoutExerciseId;
+            command.Parameters.AddWithValue("@WorkoutExerciseId", workoutExerciseId);
             return new ExerciseSetsList(base.Select());
         }
 
@@ -63,21 +63,24 @@ namespace ViewModel
 
         protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
-            ExerciseSet exerciseSet = (ExerciseSet)entity;
+            ExerciseSet exerciseSet = entity as ExerciseSet;
             cmd.CommandText = "INSERT INTO ExerciseSetsTbl (WorkoutExerciseId, WorkoutSessionId, SetNumber, Weight, Reps, SetType, Intensity) " +
                 "VALUES (@WorkoutExerciseId, @WorkoutSessionId, @SetNumber, @Weight, @Reps, @SetType, @Intensity)";
-            AddParameter(cmd, "@WorkoutExerciseId", SqlDbType.Int, RequiredId(exerciseSet.WorkoutExercise));
-            AddParameter(cmd, "@WorkoutSessionId", SqlDbType.Int, RequiredId(exerciseSet.WorkoutSession));
-            AddParameter(cmd, "@SetNumber", SqlDbType.Int, exerciseSet.SetNumber);
-            AddParameter(cmd, "@Weight", SqlDbType.Float, exerciseSet.Weight);
-            AddParameter(cmd, "@Reps", SqlDbType.Int, exerciseSet.Reps);
-            AddParameter(cmd, "@SetType", SqlDbType.NVarChar, exerciseSet.SetType, 30);
-            AddParameter(cmd, "@Intensity", SqlDbType.NVarChar, exerciseSet.Intensity, 30);
+            cmd.Parameters.AddWithValue("@WorkoutExerciseId", exerciseSet.WorkoutExercise.Id);
+            cmd.Parameters.AddWithValue("@WorkoutSessionId", exerciseSet.WorkoutSession.Id);
+            cmd.Parameters.AddWithValue("@SetNumber", exerciseSet.SetNumber);
+            cmd.Parameters.AddWithValue("@Weight", exerciseSet.Weight);
+            cmd.Parameters.AddWithValue("@Reps", exerciseSet.Reps);
+            cmd.Parameters.AddWithValue("@SetType", exerciseSet.SetType);
+            if (exerciseSet.Intensity == null)
+                cmd.Parameters.AddWithValue("@Intensity", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Intensity", exerciseSet.Intensity);
         }
 
         protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
-            ExerciseSet exerciseSet = (ExerciseSet)entity;
+            ExerciseSet exerciseSet = entity as ExerciseSet;
             cmd.CommandText = "UPDATE ExerciseSetsTbl SET " +
                 "WorkoutExerciseId = @WorkoutExerciseId, " +
                 "WorkoutSessionId = @WorkoutSessionId, " +
@@ -87,20 +90,23 @@ namespace ViewModel
                 "SetType = @SetType, " +
                 "Intensity = @Intensity " +
                 "WHERE Id = @Id";
-            AddParameter(cmd, "@WorkoutExerciseId", SqlDbType.Int, RequiredId(exerciseSet.WorkoutExercise));
-            AddParameter(cmd, "@WorkoutSessionId", SqlDbType.Int, RequiredId(exerciseSet.WorkoutSession));
-            AddParameter(cmd, "@SetNumber", SqlDbType.Int, exerciseSet.SetNumber);
-            AddParameter(cmd, "@Weight", SqlDbType.Float, exerciseSet.Weight);
-            AddParameter(cmd, "@Reps", SqlDbType.Int, exerciseSet.Reps);
-            AddParameter(cmd, "@SetType", SqlDbType.NVarChar, exerciseSet.SetType, 30);
-            AddParameter(cmd, "@Intensity", SqlDbType.NVarChar, exerciseSet.Intensity, 30);
-            AddParameter(cmd, "@Id", SqlDbType.Int, exerciseSet.Id);
+            cmd.Parameters.AddWithValue("@WorkoutExerciseId", exerciseSet.WorkoutExercise.Id);
+            cmd.Parameters.AddWithValue("@WorkoutSessionId", exerciseSet.WorkoutSession.Id);
+            cmd.Parameters.AddWithValue("@SetNumber", exerciseSet.SetNumber);
+            cmd.Parameters.AddWithValue("@Weight", exerciseSet.Weight);
+            cmd.Parameters.AddWithValue("@Reps", exerciseSet.Reps);
+            cmd.Parameters.AddWithValue("@SetType", exerciseSet.SetType);
+            if (exerciseSet.Intensity == null)
+                cmd.Parameters.AddWithValue("@Intensity", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Intensity", exerciseSet.Intensity);
+            cmd.Parameters.AddWithValue("@Id", exerciseSet.Id);
         }
 
         protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             cmd.CommandText = "DELETE FROM ExerciseSetsTbl WHERE Id = @Id";
-            AddParameter(cmd, "@Id", SqlDbType.Int, entity.Id);
+            cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
     }
 }

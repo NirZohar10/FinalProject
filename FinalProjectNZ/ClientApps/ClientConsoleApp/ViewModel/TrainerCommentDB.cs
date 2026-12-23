@@ -18,7 +18,7 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            TrainerComment trainerComment = (TrainerComment)entity;
+            TrainerComment trainerComment = entity as TrainerComment;
             trainerComment.Id = (int)reader["Id"];
             trainerComment.Trainer = new UserDB().SelectById((int)reader["TrainerId"]);
             trainerComment.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
@@ -39,28 +39,28 @@ namespace ViewModel
         public TrainerComment SelectById(int id)
         {
             command.CommandText = "SELECT * FROM TrainerCommentsTbl WHERE Id = @Id";
-            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+            command.Parameters.AddWithValue("@Id", id);
             return new TrainerCommentsList(base.Select()).FirstOrDefault();
         }
 
         public TrainerCommentsList SelectByTrainer(int trainerId)
         {
             command.CommandText = "SELECT * FROM TrainerCommentsTbl WHERE TrainerId = @TrainerId";
-            command.Parameters.Add("@TrainerId", SqlDbType.Int).Value = trainerId;
+            command.Parameters.AddWithValue("@TrainerId", trainerId);
             return new TrainerCommentsList(base.Select());
         }
 
         public TrainerCommentsList SelectByTrainee(int traineeId)
         {
             command.CommandText = "SELECT * FROM TrainerCommentsTbl WHERE TraineeId = @TraineeId ORDER BY CreatedAt DESC";
-            command.Parameters.Add("@TraineeId", SqlDbType.Int).Value = traineeId;
+            command.Parameters.AddWithValue("@TraineeId", traineeId);
             return new TrainerCommentsList(base.Select());
         }
 
         public TrainerCommentsList SelectByWorkout(int workoutId)
         {
             command.CommandText = "SELECT * FROM TrainerCommentsTbl WHERE WorkoutId = @WorkoutId";
-            command.Parameters.Add("@WorkoutId", SqlDbType.Int).Value = workoutId;
+            command.Parameters.AddWithValue("@WorkoutId", workoutId);
             return new TrainerCommentsList(base.Select());
         }
 
@@ -68,19 +68,22 @@ namespace ViewModel
 
         protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
-            TrainerComment trainerComment = (TrainerComment)entity;
+            TrainerComment trainerComment = entity as TrainerComment;
             cmd.CommandText = "INSERT INTO TrainerCommentsTbl (TrainerId, TraineeId, WorkoutId, CommentText, CreatedAt) " +
                 "VALUES (@TrainerId, @TraineeId, @WorkoutId, @CommentText, @CreatedAt)";
-            AddParameter(cmd, "@TrainerId", SqlDbType.Int, RequiredId(trainerComment.Trainer));
-            AddParameter(cmd, "@TraineeId", SqlDbType.Int, RequiredId(trainerComment.Trainee));
-            AddParameter(cmd, "@WorkoutId", SqlDbType.Int, trainerComment.Workout == null ? (object)DBNull.Value : RequiredId(trainerComment.Workout));
-            AddParameter(cmd, "@CommentText", SqlDbType.NVarChar, trainerComment.CommentText, 1000);
-            AddParameter(cmd, "@CreatedAt", SqlDbType.DateTime, trainerComment.CreatedAt);
+            cmd.Parameters.AddWithValue("@TrainerId", trainerComment.Trainer.Id);
+            cmd.Parameters.AddWithValue("@TraineeId", trainerComment.Trainee.Id);
+            if (trainerComment.Workout == null)
+                cmd.Parameters.AddWithValue("@WorkoutId", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@WorkoutId", trainerComment.Workout.Id);
+            cmd.Parameters.AddWithValue("@CommentText", trainerComment.CommentText);
+            cmd.Parameters.AddWithValue("@CreatedAt", trainerComment.CreatedAt);
         }
 
         protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
-            TrainerComment trainerComment = (TrainerComment)entity;
+            TrainerComment trainerComment = entity as TrainerComment;
             cmd.CommandText = "UPDATE TrainerCommentsTbl SET " +
                 "TrainerId = @TrainerId, " +
                 "TraineeId = @TraineeId, " +
@@ -88,18 +91,21 @@ namespace ViewModel
                 "CommentText = @CommentText, " +
                 "CreatedAt = @CreatedAt " +
                 "WHERE Id = @Id";
-            AddParameter(cmd, "@TrainerId", SqlDbType.Int, RequiredId(trainerComment.Trainer));
-            AddParameter(cmd, "@TraineeId", SqlDbType.Int, RequiredId(trainerComment.Trainee));
-            AddParameter(cmd, "@WorkoutId", SqlDbType.Int, trainerComment.Workout == null ? (object)DBNull.Value : RequiredId(trainerComment.Workout));
-            AddParameter(cmd, "@CommentText", SqlDbType.NVarChar, trainerComment.CommentText, 1000);
-            AddParameter(cmd, "@CreatedAt", SqlDbType.DateTime, trainerComment.CreatedAt);
-            AddParameter(cmd, "@Id", SqlDbType.Int, trainerComment.Id);
+            cmd.Parameters.AddWithValue("@TrainerId", trainerComment.Trainer.Id);
+            cmd.Parameters.AddWithValue("@TraineeId", trainerComment.Trainee.Id);
+            if (trainerComment.Workout == null)
+                cmd.Parameters.AddWithValue("@WorkoutId", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@WorkoutId", trainerComment.Workout.Id);
+            cmd.Parameters.AddWithValue("@CommentText", trainerComment.CommentText);
+            cmd.Parameters.AddWithValue("@CreatedAt", trainerComment.CreatedAt);
+            cmd.Parameters.AddWithValue("@Id", trainerComment.Id);
         }
 
         protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             cmd.CommandText = "DELETE FROM TrainerCommentsTbl WHERE Id = @Id";
-            AddParameter(cmd, "@Id", SqlDbType.Int, entity.Id);
+            cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
     }
 }

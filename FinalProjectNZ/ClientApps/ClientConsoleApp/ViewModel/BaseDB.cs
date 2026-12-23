@@ -31,7 +31,6 @@ namespace ViewModel
         public BaseDB()
         {
             connectionString = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=E:\NetServices12\FinalProject\FinalProjectNZ\ClientApps\ClientConsoleApp\App_Data\GymTrackerDB.mdf;Integrated Security=True;Connect Timeout=30;";
-
             connection = new SqlConnection(connectionString);
             command = new SqlCommand();
             command.Connection = connection;
@@ -69,7 +68,7 @@ namespace ViewModel
             return list;
         }
 
-        private void CheckEntity(BaseEntity entity)
+        protected void CheckEntity(BaseEntity entity)
         {
             if (entity == null || entity.GetType() != NewEntity().GetType())
                 throw new ArgumentException("Invalid entity type.");
@@ -113,27 +112,6 @@ namespace ViewModel
             deleted.Clear();
         }
 
-        // Converts a nullable C# value into a SQL parameter.
-        protected void AddParameter(SqlCommand cmd, string name,
-            SqlDbType type, object value, int size = 0)
-        {
-            SqlParameter parameter;
-            if (size > 0)
-                parameter = cmd.Parameters.Add(name, type, size);
-            else
-                parameter = cmd.Parameters.Add(name, type);
-
-            parameter.Value = value ?? DBNull.Value;
-        }
-
-        protected int RequiredId(BaseEntity entity)
-        {
-            if (entity == null || entity.Id <= 0)
-                throw new ArgumentException("A referenced entity must already exist.");
-
-            return entity.Id;
-        }
-
         public int SaveChanges()
         {
             if (inserted.Count + updated.Count + deleted.Count == 0)
@@ -156,15 +134,27 @@ namespace ViewModel
                     command.Parameters.Clear();
                     item.CreateSql(item.Entity, command);
 
-                    // Identity must be returned in the SAME SQL batch as INSERT.
-                    command.CommandText += "; SELECT CAST(SCOPE_IDENTITY() AS INT);";
-                    object scalar = command.ExecuteScalar();
+                    // An entity without an Id needs an identity from the parent table.
+                    if (item.Entity.Id == 0)
+                    {
+                        command.CommandText += "; SELECT CAST(SCOPE_IDENTITY() AS INT);";
+                        object scalar = command.ExecuteScalar();
 
-                    if (scalar == null || scalar == DBNull.Value)
-                        throw new InvalidOperationException("No new Id was returned.");
+                        if (scalar == null || scalar == DBNull.Value)
+                            throw new InvalidOperationException("No new Id was returned.");
 
-                    item.Entity.Id = Convert.ToInt32(scalar);
-                    recordsAffected++;
+                        item.Entity.Id = Convert.ToInt32(scalar);
+                        recordsAffected++;
+                    }
+                    else
+                    {
+                        // The child table uses the Id already created by PersonTbl.
+                        int count = command.ExecuteNonQuery();
+                        if (count != 1)
+                            throw new InvalidOperationException("Insert did not affect one row.");
+
+                        recordsAffected += count;
+                    }
                 }
 
                 foreach (ChangeEntity item in updated)

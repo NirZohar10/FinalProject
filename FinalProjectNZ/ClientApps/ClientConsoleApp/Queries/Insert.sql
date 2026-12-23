@@ -1,22 +1,29 @@
-﻿-- UsersTbl
+﻿-- Use only on an empty database created by Create.sql.
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
 
-INSERT INTO UsersTbl
-    (FullName, Email, PasswordHash, Role, TrainerId)
+SET IDENTITY_INSERT PersonTbl ON;
+INSERT INTO PersonTbl (Id, FullName, Email)
 VALUES
-    ('System Admin', 'admin@example.com', 'TEST_ONLY', 'Admin', NULL);
+    (1, N'System Admin', 'admin@example.com'),
+    (2, N'David Cohen', 'david@example.com'),
+    (3, N'Daniel Levi', 'daniel@example.com'),
+    (4, N'Roy Israel', 'roy@example.com'),
+    (5, N'Noam Barak', 'noam@example.com'),
+    (6, N'Amit Shalom', 'amit@example.com');
+SET IDENTITY_INSERT PersonTbl OFF;
 
-INSERT INTO UsersTbl
-    (FullName, Email, PasswordHash, Role, TrainerId)
+INSERT INTO UsersTbl (Id, PasswordHash, Role, TrainerId)
 VALUES
-    ('David Cohen', 'david@example.com', 'TEST_ONLY', 'Trainer', NULL),
-    ('Daniel Levi', 'daniel@example.com', 'TEST_ONLY', 'Trainer', NULL);
+    (1, 'TEST_ONLY', 'Admin', NULL),
+    (2, 'TEST_ONLY', 'Trainer', NULL),
+    (3, 'TEST_ONLY', 'Trainer', NULL);
 
-INSERT INTO UsersTbl
-    (FullName, Email, PasswordHash, Role, TrainerId)
+INSERT INTO UsersTbl (Id, PasswordHash, Role, TrainerId)
 VALUES
-    ('Roy Israel', 'roy@example.com', 'TEST_ONLY', 'Trainee', 2),
-    ('Noam Barak', 'noam@example.com', 'TEST_ONLY', 'Trainee', 2),
-    ('Amit Shalom', 'amit@example.com', 'TEST_ONLY', 'Trainee', 3);
+    (4, 'TEST_ONLY', 'Trainee', 2),
+    (5, 'TEST_ONLY', 'Trainee', 2),
+    (6, 'TEST_ONLY', 'Trainee', 3);
 
 
 -- ExercisesTbl
@@ -173,3 +180,5 @@ VALUES
     (2, 5, 4, 'Good workout. Keep it up!', '2026-12-11T19:00:00'),
     (3, 6, 5, 'Remember to rest between workouts.', '2026-12-12T20:00:00'),
     (2, 4, NULL, 'Keep tracking your progress.', '2026-12-15T20:00:00');
+
+COMMIT TRANSACTION;

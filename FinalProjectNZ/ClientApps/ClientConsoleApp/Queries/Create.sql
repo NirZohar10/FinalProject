@@ -1,12 +1,18 @@
-﻿CREATE TABLE UsersTbl
+﻿CREATE TABLE PersonTbl
 (
     Id INT IDENTITY(1,1) PRIMARY KEY,
     FullName NVARCHAR(100) NOT NULL,
-    Email NVARCHAR(100) NOT NULL UNIQUE,
+    Email NVARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE UsersTbl
+(
+    Id INT PRIMARY KEY,
     PasswordHash NVARCHAR(255) NOT NULL,
     Role NVARCHAR(20) NOT NULL,
     TrainerId INT NULL,
 
+    FOREIGN KEY (Id) REFERENCES PersonTbl(Id),
     FOREIGN KEY (TrainerId) REFERENCES UsersTbl(Id),
     CHECK (Role IN ('Admin', 'Trainer', 'Trainee'))
 );
@@ -118,15 +124,3 @@ CREATE TABLE TrainerCommentsTbl
     FOREIGN KEY (TraineeId) REFERENCES UsersTbl(Id),
     FOREIGN KEY (WorkoutId) REFERENCES WorkoutsTbl(Id)
 );
-
-
-
-
-
-
-
-
-
-
-
-

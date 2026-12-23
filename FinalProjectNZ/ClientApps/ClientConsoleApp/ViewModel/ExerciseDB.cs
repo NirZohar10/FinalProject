@@ -18,7 +18,7 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            Exercise exercise = (Exercise)entity;
+            Exercise exercise = entity as Exercise;
             exercise.Id = (int)reader["Id"];
             exercise.ExerciseName = reader["ExerciseName"].ToString();
             exercise.MuscleGroup = reader["MuscleGroup"].ToString();
@@ -38,21 +38,21 @@ namespace ViewModel
         public Exercise SelectById(int id)
         {
             command.CommandText = "SELECT * FROM ExercisesTbl WHERE Id = @Id";
-            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+            command.Parameters.AddWithValue("@Id", id);
             return new ExercisesList(base.Select()).FirstOrDefault();
         }
 
         public ExercisesList SelectByName(string name)
         {
             command.CommandText = "SELECT * FROM ExercisesTbl WHERE ExerciseName = @Name";
-            command.Parameters.Add("@Name", SqlDbType.NVarChar, 100).Value = name;
+            command.Parameters.AddWithValue("@Name", name);
             return new ExercisesList(base.Select());
         }
 
         public ExercisesList SelectByMuscleGroup(string muscleGroup)
         {
             command.CommandText = "SELECT * FROM ExercisesTbl WHERE MuscleGroup = @MuscleGroup";
-            command.Parameters.Add("@MuscleGroup", SqlDbType.NVarChar, 50).Value = muscleGroup;
+            command.Parameters.AddWithValue("@MuscleGroup", muscleGroup);
             return new ExercisesList(base.Select());
         }
 
@@ -60,35 +60,53 @@ namespace ViewModel
 
         protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
-            Exercise exercise = (Exercise)entity;
+            Exercise exercise = entity as Exercise;
             cmd.CommandText = "INSERT INTO ExercisesTbl (ExerciseName, MuscleGroup, Description, MediaUrl) " +
                 "VALUES (@ExerciseName, @MuscleGroup, @Description, @MediaUrl)";
-            AddParameter(cmd, "@ExerciseName", SqlDbType.NVarChar, exercise.ExerciseName, 100);
-            AddParameter(cmd, "@MuscleGroup", SqlDbType.NVarChar, exercise.MuscleGroup, 50);
-            AddParameter(cmd, "@Description", SqlDbType.NVarChar, exercise.Description, 1000);
-            AddParameter(cmd, "@MediaUrl", SqlDbType.NVarChar, exercise.MediaUrl, 500);
+            if (exercise.ExerciseName == null)
+                cmd.Parameters.AddWithValue("@ExerciseName", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@ExerciseName", exercise.ExerciseName);
+            cmd.Parameters.AddWithValue("@MuscleGroup", exercise.MuscleGroup);
+            if (exercise.Description == null)
+                cmd.Parameters.AddWithValue("@Description", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Description", exercise.Description);
+            if (exercise.MediaUrl == null)
+                cmd.Parameters.AddWithValue("@MediaUrl", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@MediaUrl", exercise.MediaUrl);
         }
 
         protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
-            Exercise exercise = (Exercise)entity;
+            Exercise exercise = entity as Exercise;
             cmd.CommandText = "UPDATE ExercisesTbl SET " +
                 "ExerciseName = @ExerciseName, " +
                 "MuscleGroup = @MuscleGroup, " +
                 "Description = @Description, " +
                 "MediaUrl = @MediaUrl " +
                 "WHERE Id = @Id";
-            AddParameter(cmd, "@ExerciseName", SqlDbType.NVarChar, exercise.ExerciseName, 100);
-            AddParameter(cmd, "@MuscleGroup", SqlDbType.NVarChar, exercise.MuscleGroup, 50);
-            AddParameter(cmd, "@Description", SqlDbType.NVarChar, exercise.Description, 1000);
-            AddParameter(cmd, "@MediaUrl", SqlDbType.NVarChar, exercise.MediaUrl, 500);
-            AddParameter(cmd, "@Id", SqlDbType.Int, exercise.Id);
+            if (exercise.ExerciseName == null)
+                cmd.Parameters.AddWithValue("@ExerciseName", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@ExerciseName", exercise.ExerciseName);
+            cmd.Parameters.AddWithValue("@MuscleGroup", exercise.MuscleGroup);
+            if (exercise.Description == null)
+                cmd.Parameters.AddWithValue("@Description", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Description", exercise.Description);
+            if (exercise.MediaUrl == null)
+                cmd.Parameters.AddWithValue("@MediaUrl", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@MediaUrl", exercise.MediaUrl);
+            cmd.Parameters.AddWithValue("@Id", exercise.Id);
         }
 
         protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             cmd.CommandText = "DELETE FROM ExercisesTbl WHERE Id = @Id";
-            AddParameter(cmd, "@Id", SqlDbType.Int, entity.Id);
+            cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
     }
 }
