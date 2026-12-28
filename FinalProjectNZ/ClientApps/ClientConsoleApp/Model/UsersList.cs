@@ -16,11 +16,13 @@ namespace Model
         public UsersList(IEnumerable<BaseEntity> list)
             : base(list.Cast<User>().ToList()) { }
 
+
         public UsersList FilterByRole(string role)
         {
             return new UsersList(
                 this.Where(u => u.Role == role));
         }
+
 
         public UsersList FilterByTrainer(int trainerId)
         {
@@ -29,10 +31,28 @@ namespace Model
                                 u.Trainer.Id == trainerId));
         }
 
+
+        public UsersList FilterByUserName(string userName)
+        {
+            return new UsersList(
+                this.Where(u => u.UserName != null &&
+                    u.UserName.IndexOf(
+                        userName,
+                        StringComparison.OrdinalIgnoreCase) >= 0));
+        }
+
+
         public UsersList OrderByName()
         {
             return new UsersList(
                 this.OrderBy(u => u.FullName));
+        }
+
+
+        public UsersList OrderByUserName()
+        {
+            return new UsersList(
+                this.OrderBy(u => u.UserName));
         }
     }
 }

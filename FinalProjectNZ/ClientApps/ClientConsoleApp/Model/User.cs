@@ -11,6 +11,16 @@ namespace Model
         private string passwordHash;
         private string role;
         private User trainer;
+        private string userName;
+
+        public string UserName
+        {
+            get { return userName; }
+            set { userName = value; }
+
+
+        }
+
 
         public string PasswordHash
         {

@@ -12,6 +12,8 @@ namespace Model
         private User trainee;
         private DateTime workoutDate;
         private bool isCompleted;
+        private string notes;
+        private string visibility = "Private";
 
         public Workout Workout
         {
@@ -35,6 +37,18 @@ namespace Model
         {
             get { return isCompleted; }
             set { isCompleted = value; }
+        }
+
+        public string Notes
+        {
+            get { return notes; }
+            set { notes = value; }
+        }
+
+        public string Visibility
+        {
+            get { return visibility; }
+            set { visibility = value; }
         }
     }
 }

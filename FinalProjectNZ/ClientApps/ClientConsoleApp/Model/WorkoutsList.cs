@@ -23,11 +23,11 @@ namespace Model
                                 w.AssignedTrainee.Id == traineeId));
         }
 
-        public WorkoutsList FilterByTrainer(int trainerId)
+        public WorkoutsList FilterByCreator(int userId)
         {
             return new WorkoutsList(
-                this.Where(w => w.CreatedByTrainer != null &&
-                                w.CreatedByTrainer.Id == trainerId));
+                this.Where(w => w.CreatedByUser != null &&
+                                w.CreatedByUser.Id == userId));
         }
 
         public WorkoutsList OrderByName()

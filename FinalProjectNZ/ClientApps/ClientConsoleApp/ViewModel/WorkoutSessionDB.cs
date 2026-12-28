@@ -18,16 +18,20 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            WorkoutSession workoutSession = entity as WorkoutSession;
-            workoutSession.Id = (int)reader["Id"];
-            workoutSession.Workout = new WorkoutDB().SelectById((int)reader["WorkoutId"]);
-            workoutSession.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
-            workoutSession.WorkoutDate = (DateTime)reader["WorkoutDate"];
-            workoutSession.IsCompleted = (bool)reader["IsCompleted"];
-            return workoutSession;
-        }
+            WorkoutSession session = entity as WorkoutSession;
 
-        // Read
+            session.Id = (int)reader["Id"];
+            session.Workout = new WorkoutDB().SelectById((int)reader["WorkoutId"]);
+            session.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
+            session.WorkoutDate = (DateTime)reader["WorkoutDate"];
+            session.IsCompleted = (bool)reader["IsCompleted"];
+            session.Visibility = reader["Visibility"].ToString();
+
+            if (reader["Notes"] != DBNull.Value)
+                session.Notes = reader["Notes"].ToString();
+
+            return session;
+        }
 
         public WorkoutSessionsList SelectAll()
         {
@@ -37,63 +41,124 @@ namespace ViewModel
 
         public WorkoutSession SelectById(int id)
         {
-            command.CommandText = "SELECT * FROM WorkoutSessionsTbl WHERE Id = @Id";
+            command.CommandText =
+                "SELECT * FROM WorkoutSessionsTbl WHERE Id = @Id";
+
             command.Parameters.AddWithValue("@Id", id);
+
             return new WorkoutSessionsList(base.Select()).FirstOrDefault();
         }
 
         public WorkoutSessionsList SelectByWorkout(int workoutId)
         {
-            command.CommandText = "SELECT * FROM WorkoutSessionsTbl WHERE WorkoutId = @WorkoutId";
+            command.CommandText =
+                "SELECT * FROM WorkoutSessionsTbl WHERE WorkoutId = @WorkoutId";
+
             command.Parameters.AddWithValue("@WorkoutId", workoutId);
+
             return new WorkoutSessionsList(base.Select());
         }
 
         public WorkoutSessionsList SelectByTrainee(int traineeId)
         {
-            command.CommandText = "SELECT * FROM WorkoutSessionsTbl WHERE TraineeId = @TraineeId ORDER BY WorkoutDate DESC";
+            command.CommandText =
+                "SELECT * FROM WorkoutSessionsTbl " +
+                "WHERE TraineeId = @TraineeId " +
+                "ORDER BY WorkoutDate DESC";
+
             command.Parameters.AddWithValue("@TraineeId", traineeId);
+
             return new WorkoutSessionsList(base.Select());
         }
 
         public WorkoutSessionsList SelectCompleted()
         {
-            command.CommandText = "SELECT * FROM WorkoutSessionsTbl WHERE IsCompleted = 1";
+            command.CommandText =
+                "SELECT * FROM WorkoutSessionsTbl WHERE IsCompleted = 1";
+
             return new WorkoutSessionsList(base.Select());
         }
 
-        // Create, Update and Delete: build parameterized commands.
+        public WorkoutSessionsList SelectPublic()
+        {
+            command.CommandText =
+                "SELECT * FROM WorkoutSessionsTbl " +
+                "WHERE Visibility = 'Public' AND IsCompleted = 1 " +
+                "ORDER BY WorkoutDate DESC, Id DESC";
+
+            return new WorkoutSessionsList(base.Select());
+        }
+
+        public WorkoutSessionsList SelectFriendsFeed(int userId)
+        {
+            command.CommandText =
+                "SELECT s.* FROM WorkoutSessionsTbl s " +
+                "WHERE s.IsCompleted = 1 " +
+                "AND s.Visibility IN ('Public', 'Friends') " +
+                "AND EXISTS (SELECT 1 FROM FriendshipsTbl f " +
+                "WHERE f.Status = 'Accepted' " +
+                "AND ((f.SenderId = @UserId AND f.ReceiverId = s.TraineeId) " +
+                "OR (f.ReceiverId = @UserId AND f.SenderId = s.TraineeId))) " +
+                "ORDER BY s.WorkoutDate DESC, s.Id DESC";
+
+            command.Parameters.AddWithValue("@UserId", userId);
+
+            return new WorkoutSessionsList(base.Select());
+        }
 
         protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
-            WorkoutSession workoutSession = entity as WorkoutSession;
-            cmd.CommandText = "INSERT INTO WorkoutSessionsTbl (WorkoutId, TraineeId, WorkoutDate, IsCompleted) " +
-                "VALUES (@WorkoutId, @TraineeId, @WorkoutDate, @IsCompleted)";
-            cmd.Parameters.AddWithValue("@WorkoutId", workoutSession.Workout.Id);
-            cmd.Parameters.AddWithValue("@TraineeId", workoutSession.Trainee.Id);
-            cmd.Parameters.AddWithValue("@WorkoutDate", workoutSession.WorkoutDate);
-            cmd.Parameters.AddWithValue("@IsCompleted", workoutSession.IsCompleted);
+            WorkoutSession session = entity as WorkoutSession;
+
+            cmd.CommandText =
+                "INSERT INTO WorkoutSessionsTbl " +
+                "(WorkoutId, TraineeId, WorkoutDate, IsCompleted, Notes, Visibility) " +
+                "VALUES (@WorkoutId, @TraineeId, @WorkoutDate, @IsCompleted, @Notes, @Visibility)";
+
+            cmd.Parameters.AddWithValue("@WorkoutId", session.Workout.Id);
+            cmd.Parameters.AddWithValue("@TraineeId", session.Trainee.Id);
+            cmd.Parameters.AddWithValue("@WorkoutDate", session.WorkoutDate);
+            cmd.Parameters.AddWithValue("@IsCompleted", session.IsCompleted);
+            cmd.Parameters.AddWithValue("@Visibility", session.Visibility);
+
+            if (session.Notes == null)
+                cmd.Parameters.AddWithValue("@Notes", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Notes", session.Notes);
         }
 
         protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
-            WorkoutSession workoutSession = entity as WorkoutSession;
-            cmd.CommandText = "UPDATE WorkoutSessionsTbl SET " +
+            WorkoutSession session = entity as WorkoutSession;
+
+            cmd.CommandText =
+                "UPDATE WorkoutSessionsTbl SET " +
                 "WorkoutId = @WorkoutId, " +
                 "TraineeId = @TraineeId, " +
                 "WorkoutDate = @WorkoutDate, " +
-                "IsCompleted = @IsCompleted " +
+                "IsCompleted = @IsCompleted, " +
+                "Notes = @Notes, " +
+                "Visibility = @Visibility " +
                 "WHERE Id = @Id";
-            cmd.Parameters.AddWithValue("@WorkoutId", workoutSession.Workout.Id);
-            cmd.Parameters.AddWithValue("@TraineeId", workoutSession.Trainee.Id);
-            cmd.Parameters.AddWithValue("@WorkoutDate", workoutSession.WorkoutDate);
-            cmd.Parameters.AddWithValue("@IsCompleted", workoutSession.IsCompleted);
-            cmd.Parameters.AddWithValue("@Id", workoutSession.Id);
+
+            cmd.Parameters.AddWithValue("@WorkoutId", session.Workout.Id);
+            cmd.Parameters.AddWithValue("@TraineeId", session.Trainee.Id);
+            cmd.Parameters.AddWithValue("@WorkoutDate", session.WorkoutDate);
+            cmd.Parameters.AddWithValue("@IsCompleted", session.IsCompleted);
+            cmd.Parameters.AddWithValue("@Visibility", session.Visibility);
+            cmd.Parameters.AddWithValue("@Id", session.Id);
+
+            if (session.Notes == null)
+                cmd.Parameters.AddWithValue("@Notes", DBNull.Value);
+            else
+                cmd.Parameters.AddWithValue("@Notes", session.Notes);
         }
 
         protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
-            cmd.CommandText = "DELETE FROM WorkoutSessionsTbl WHERE Id = @Id";
+            cmd.CommandText =
+                "DELETE FROM WorkoutSessionsTbl WHERE Id = @Id";
+
             cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
     }

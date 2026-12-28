@@ -63,6 +63,8 @@
     <Compile Include="Model\ExerciseSet.cs" />
     <Compile Include="Model\ExerciseSetsList.cs" />
     <Compile Include="Model\ExercisesList.cs" />
+    <Compile Include="Model\Friendship.cs" />
+    <Compile Include="Model\FriendshipsList.cs" />
     <Compile Include="Model\Person.cs" />
     <Compile Include="Model\TrainerComment.cs" />
     <Compile Include="Model\TrainerCommentsList.cs" />
@@ -71,8 +73,12 @@
     <Compile Include="Model\WeeklySchedule.cs" />
     <Compile Include="Model\WeeklySchedulesList.cs" />
     <Compile Include="Model\Workout.cs" />
+    <Compile Include="Model\WorkoutComment.cs" />
+    <Compile Include="Model\WorkoutCommentsList.cs" />
     <Compile Include="Model\WorkoutExercise.cs" />
     <Compile Include="Model\WorkoutExercisesList.cs" />
+    <Compile Include="Model\WorkoutLike.cs" />
+    <Compile Include="Model\WorkoutLikesList.cs" />
     <Compile Include="Model\WorkoutSession.cs" />
     <Compile Include="Model\WorkoutSessionsList.cs" />
     <Compile Include="Model\WorkoutsList.cs" />
@@ -82,12 +88,15 @@
     <Compile Include="ViewModel\ChangeEntity.cs" />
     <Compile Include="ViewModel\ExerciseDB.cs" />
     <Compile Include="ViewModel\ExerciseSetDB.cs" />
+    <Compile Include="ViewModel\FriendshipDB.cs" />
     <Compile Include="ViewModel\PersonDB.cs" />
     <Compile Include="ViewModel\TrainerCommentDB.cs" />
     <Compile Include="ViewModel\UserDB.cs" />
     <Compile Include="ViewModel\WeeklyScheduleDB.cs" />
+    <Compile Include="ViewModel\WorkoutCommentDB.cs" />
     <Compile Include="ViewModel\WorkoutDB.cs" />
     <Compile Include="ViewModel\WorkoutExerciseDB.cs" />
+    <Compile Include="ViewModel\WorkoutLikeDB.cs" />
     <Compile Include="ViewModel\WorkoutSessionDB.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -107,7 +116,10 @@
     <Content Include="Queries\Create.sql" />
     <Content Include="Queries\Insert.sql" />
     <Content Include="Queries\MigratePerson.sql" />
+    <Content Include="Queries\MigrateSocial.sql" />
+    <Content Include="Queries\MigrateUserName.sql" />
     <Content Include="Queries\VerifyPerson.sql" />
+    <Content Include="Queries\VerifySocial.sql" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
