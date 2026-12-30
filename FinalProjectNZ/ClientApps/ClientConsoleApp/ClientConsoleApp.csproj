@@ -66,6 +66,8 @@
     <Compile Include="Model\Friendship.cs" />
     <Compile Include="Model\FriendshipsList.cs" />
     <Compile Include="Model\Person.cs" />
+    <Compile Include="Model\Trainee.cs" />
+    <Compile Include="Model\Trainer.cs" />
     <Compile Include="Model\TrainerComment.cs" />
     <Compile Include="Model\TrainerCommentsList.cs" />
     <Compile Include="Model\User.cs" />
@@ -116,6 +118,7 @@
     <Content Include="Queries\Create.sql" />
     <Content Include="Queries\Insert.sql" />
     <Content Include="Queries\MigratePerson.sql" />
+    <Content Include="Queries\MigrateRoles.sql" />
     <Content Include="Queries\MigrateSocial.sql" />
     <Content Include="Queries\MigrateUserName.sql" />
     <Content Include="Queries\VerifyPerson.sql" />

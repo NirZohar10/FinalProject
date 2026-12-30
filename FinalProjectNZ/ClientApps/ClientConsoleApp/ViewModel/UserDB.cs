@@ -191,23 +191,14 @@ namespace ViewModel
             CheckEntity(entity);
 
             if (entity.Id != 0)
-            {
-                throw new ArgumentException(
-                    "New entities must have Id = 0.");
-            }
+                throw new ArgumentException("New entities must have Id = 0.");
 
-            if (inserted.Any(
-                item => Object.ReferenceEquals(item.Entity, entity)))
-            {
-                throw new InvalidOperationException(
-                    "Entity already queued for insert.");
-            }
+            if (inserted.Any(item => Object.ReferenceEquals(item.Entity, entity)))
+                throw new InvalidOperationException("Entity already queued for insert.");
 
-            inserted.Add(
-                new ChangeEntity(base.CreateInsertSQL, entity));
+            inserted.Add(new ChangeEntity(base.CreateInsertSQL, entity, true));
 
-            inserted.Add(
-                new ChangeEntity(this.CreateInsertSQL, entity));
+            inserted.Add(new ChangeEntity(this.CreateInsertSQL, entity, false));
         }
 
 
@@ -253,16 +244,11 @@ namespace ViewModel
             CheckEntity(entity);
 
             if (entity.Id <= 0)
-            {
-                throw new ArgumentException(
-                    "Update requires an existing Id.");
-            }
+                throw new ArgumentException("Update requires an existing Id.");
 
-            updated.Add(
-                new ChangeEntity(base.CreateUpdateSQL, entity));
+            updated.Add(new ChangeEntity(base.CreateUpdateSQL, entity, false));
 
-            updated.Add(
-                new ChangeEntity(this.CreateUpdateSQL, entity));
+            updated.Add(new ChangeEntity(this.CreateUpdateSQL, entity, false));
         }
 
 
@@ -310,16 +296,11 @@ namespace ViewModel
             CheckEntity(entity);
 
             if (entity.Id <= 0)
-            {
-                throw new ArgumentException(
-                    "Delete requires an existing Id.");
-            }
+                throw new ArgumentException("Delete requires an existing Id.");
 
-            deleted.Add(
-                new ChangeEntity(this.CreateDeleteSQL, entity));
+            updated.Add(new ChangeEntity(this.CreateDeleteSQL, entity, false));
 
-            deleted.Add(
-                new ChangeEntity(base.CreateDeleteSQL, entity));
+            updated.Add(new ChangeEntity(base.CreateDeleteSQL, entity, false));
         }
 
 

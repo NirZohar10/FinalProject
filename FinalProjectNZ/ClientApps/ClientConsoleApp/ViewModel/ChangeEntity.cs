@@ -15,11 +15,15 @@ namespace ViewModel
     {
         private BaseEntity entity;
         private CreateSql createSql;
+        private bool returnsIdentity;
 
-        public ChangeEntity(CreateSql createSql, BaseEntity entity)
+        public ChangeEntity(CreateSql createSql,
+                            BaseEntity entity,
+                            bool returnsIdentity = true)
         {
             this.createSql = createSql;
             this.entity = entity;
+            this.returnsIdentity = returnsIdentity;
         }
 
         public BaseEntity Entity
@@ -32,6 +36,12 @@ namespace ViewModel
         {
             get { return createSql; }
             set { createSql = value; }
+        }
+
+        public bool ReturnsIdentity
+        {
+            get { return returnsIdentity; }
+            set { returnsIdentity = value; }
         }
     }
 }

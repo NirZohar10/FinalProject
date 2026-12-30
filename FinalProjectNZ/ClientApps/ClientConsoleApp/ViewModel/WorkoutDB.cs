@@ -106,9 +106,7 @@ namespace ViewModel
 
         public Workout CopySharedWorkout(int sessionId, int userId)
         {
-            if (inserted.Count != 0 ||
-                updated.Count != 0 ||
-                deleted.Count != 0)
+            if (inserted.Count != 0 || updated.Count != 0)
             {
                 throw new InvalidOperationException(
                     "Save or clear pending changes first.");
@@ -130,7 +128,6 @@ namespace ViewModel
                 throw new InvalidOperationException(
                     "Workout session is not completed.");
             }
-
 
             // Check visibility
 
@@ -161,22 +158,19 @@ namespace ViewModel
                     "User cannot copy this workout.");
             }
 
-
             // Create the new workout
 
             Workout originalWorkout = session.Workout;
 
             Workout newWorkout = new Workout();
 
-            newWorkout.WorkoutName =
-                originalWorkout.WorkoutName;
+            newWorkout.WorkoutName = originalWorkout.WorkoutName;
 
             newWorkout.Goal = originalWorkout.Goal;
 
             newWorkout.CreatedByUser = user;
 
             newWorkout.AssignedTrainee = user;
-
 
             // Get exercises from original workout
 
@@ -190,8 +184,7 @@ namespace ViewModel
 
                 foreach (WorkoutExercise original in originalExercises)
                 {
-                    WorkoutExercise newExercise =
-                        new WorkoutExercise();
+                    WorkoutExercise newExercise = new WorkoutExercise();
 
                     newExercise.Workout = newWorkout;
 
@@ -203,7 +196,7 @@ namespace ViewModel
                         original.TargetSetsCount;
 
                     inserted.Add(new ChangeEntity(
-                        CreateCopyExerciseSQL, newExercise));
+                        CreateCopyExerciseSQL, newExercise, true));
                 }
 
                 SaveChanges();

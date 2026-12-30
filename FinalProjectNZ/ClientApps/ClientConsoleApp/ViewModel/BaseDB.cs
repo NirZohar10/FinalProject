@@ -19,7 +19,6 @@ namespace ViewModel
 
         protected List<ChangeEntity> inserted = new List<ChangeEntity>();
         protected List<ChangeEntity> updated = new List<ChangeEntity>();
-        protected List<ChangeEntity> deleted = new List<ChangeEntity>();
 
         protected abstract BaseEntity NewEntity();
         protected abstract BaseEntity CreateModel(BaseEntity entity);
@@ -89,19 +88,21 @@ namespace ViewModel
         public virtual void Update(BaseEntity entity)
         {
             CheckEntity(entity);
+
             if (entity.Id <= 0)
                 throw new ArgumentException("Update requires an existing Id.");
 
-            updated.Add(new ChangeEntity(this.CreateUpdateSQL, entity));
+            updated.Add(new ChangeEntity(this.CreateUpdateSQL, entity, false));
         }
 
         public virtual void Delete(BaseEntity entity)
         {
             CheckEntity(entity);
+
             if (entity.Id <= 0)
                 throw new ArgumentException("Delete requires an existing Id.");
 
-            deleted.Add(new ChangeEntity(this.CreateDeleteSQL, entity));
+            updated.Add(new ChangeEntity(this.CreateDeleteSQL, entity, false));
         }
 
         // Use this to discard queued changes after a failed save.
@@ -109,18 +110,16 @@ namespace ViewModel
         {
             inserted.Clear();
             updated.Clear();
-            deleted.Clear();
         }
 
         public int SaveChanges()
         {
-            if (inserted.Count + updated.Count + deleted.Count == 0)
+            if (inserted.Count + updated.Count == 0)
                 return 0;
 
             int recordsAffected = 0;
             SqlTransaction trans = null;
 
-            // Remember original IDs in case the transaction is rolled back.
             List<int> originalIds = inserted.Select(item => item.Entity.Id).ToList();
 
             try
@@ -134,10 +133,10 @@ namespace ViewModel
                     command.Parameters.Clear();
                     item.CreateSql(item.Entity, command);
 
-                    // An entity without an Id needs an identity from the parent table.
-                    if (item.Entity.Id == 0)
+                    if (item.ReturnsIdentity)
                     {
                         command.CommandText += "; SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
                         object scalar = command.ExecuteScalar();
 
                         if (scalar == null || scalar == DBNull.Value)
@@ -148,8 +147,8 @@ namespace ViewModel
                     }
                     else
                     {
-                        // The child table uses the Id already created by PersonTbl.
                         int count = command.ExecuteNonQuery();
+
                         if (count != 1)
                             throw new InvalidOperationException("Insert did not affect one row.");
 
@@ -163,26 +162,16 @@ namespace ViewModel
                     item.CreateSql(item.Entity, command);
 
                     int count = command.ExecuteNonQuery();
+
                     if (count != 1)
-                        throw new InvalidOperationException("Update did not affect one row.");
-
-                    recordsAffected += count;
-                }
-
-                foreach (ChangeEntity item in deleted)
-                {
-                    command.Parameters.Clear();
-                    item.CreateSql(item.Entity, command);
-
-                    int count = command.ExecuteNonQuery();
-                    if (count != 1)
-                        throw new InvalidOperationException("Delete did not affect one row.");
+                        throw new InvalidOperationException("Update or delete failed.");
 
                     recordsAffected += count;
                 }
 
                 trans.Commit();
                 ClearChanges();
+
                 return recordsAffected;
             }
             catch
@@ -195,10 +184,11 @@ namespace ViewModel
                 finally
                 {
                     for (int i = 0; i < originalIds.Count; i++)
+                    {
                         inserted[i].Entity.Id = originalIds[i];
+                    }
                 }
 
-                // Report the error instead of silently returning success.
                 throw;
             }
             finally
