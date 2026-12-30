@@ -8,19 +8,19 @@ namespace Model
 {
     public class TrainerComment : BaseEntity
     {
-        private User trainer;
-        private User trainee;
+        private Trainer trainer;
+        private Trainee trainee;
         private Workout workout;
         private string commentText;
         private DateTime createdAt;
 
-        public User Trainer
+        public Trainer Trainer
         {
             get { return trainer; }
             set { trainer = value; }
         }
 
-        public User Trainee
+        public Trainee Trainee
         {
             get { return trainee; }
             set { trainee = value; }

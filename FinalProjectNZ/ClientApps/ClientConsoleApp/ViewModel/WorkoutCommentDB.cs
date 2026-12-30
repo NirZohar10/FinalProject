@@ -125,5 +125,11 @@ namespace ViewModel
 
             cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
+        public async Task<WorkoutCommentsList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM WorkoutCommentsTbl";
+
+            return new WorkoutCommentsList(await base.SelectAsync());
+        }
     }
 }

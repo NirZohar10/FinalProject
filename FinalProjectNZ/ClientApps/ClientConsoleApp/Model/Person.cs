@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Model
 {
-    public abstract class Person : BaseEntity
+    public class Person : BaseEntity
     {
         private string fullName;
         private string email;

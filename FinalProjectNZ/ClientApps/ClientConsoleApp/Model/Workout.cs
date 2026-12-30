@@ -11,7 +11,7 @@ namespace Model
         private string workoutName;
         private string goal;
         private User createdByUser;
-        private User assignedTrainee;
+        private Trainee assignedTrainee;
 
         public string WorkoutName
         {
@@ -31,7 +31,7 @@ namespace Model
             set { createdByUser = value; }
         }
 
-        public User AssignedTrainee
+        public Trainee AssignedTrainee
         {
             get { return assignedTrainee; }
             set { assignedTrainee = value; }

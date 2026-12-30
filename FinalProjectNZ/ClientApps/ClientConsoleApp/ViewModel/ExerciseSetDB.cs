@@ -325,5 +325,11 @@ namespace ViewModel
 
             cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
+        public async Task<ExerciseSetsList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM ExerciseSetsTbl";
+
+            return new ExerciseSetsList(await base.SelectAsync());
+        }
     }
 }

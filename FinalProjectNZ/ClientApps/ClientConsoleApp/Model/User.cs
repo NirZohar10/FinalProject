@@ -6,21 +6,35 @@ using System.Threading.Tasks;
 
 namespace Model
 {
-    public class User : Person
+    public class User : BaseEntity
     {
+        private Person person;
+        private string userName;
         private string passwordHash;
         private string role;
-        private User trainer;
-        private string userName;
+
+        public Person Person
+        {
+            get { return person; }
+            set { person = value; }
+        }
+
+        public int PersonId
+        {
+            get
+            {
+                if (person == null)
+                    return 0;
+
+                return person.Id;
+            }
+        }
 
         public string UserName
         {
             get { return userName; }
             set { userName = value; }
-
-
         }
-
 
         public string PasswordHash
         {
@@ -32,12 +46,6 @@ namespace Model
         {
             get { return role; }
             set { role = value; }
-        }
-
-        public User Trainer
-        {
-            get { return trainer; }
-            set { trainer = value; }
         }
     }
 }

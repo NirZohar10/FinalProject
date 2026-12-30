@@ -9,7 +9,7 @@ namespace Model
     public class WorkoutSession : BaseEntity
     {
         private Workout workout;
-        private User trainee;
+        private Trainee trainee;
         private DateTime workoutDate;
         private bool isCompleted;
         private string notes;
@@ -21,7 +21,7 @@ namespace Model
             set { workout = value; }
         }
 
-        public User Trainee
+        public Trainee Trainee
         {
             get { return trainee; }
             set { trainee = value; }

@@ -90,5 +90,11 @@ namespace ViewModel
             cmd.CommandText = "DELETE FROM WorkoutExercisesTbl WHERE Id = @Id";
             cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
+        public async Task<WorkoutExercisesList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM WorkoutExercisesTbl";
+
+            return new WorkoutExercisesList(await base.SelectAsync());
+        }
     }
 }

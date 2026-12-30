@@ -114,5 +114,11 @@ namespace ViewModel
 
             cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
+        public async Task<WorkoutLikesList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM WorkoutLikesTbl";
+
+            return new WorkoutLikesList(await base.SelectAsync());
+        }
     }
 }

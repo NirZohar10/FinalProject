@@ -27,8 +27,9 @@ namespace Model
         public UsersList FilterByTrainer(int trainerId)
         {
             return new UsersList(
-                this.Where(u => u.Trainer != null &&
-                                u.Trainer.Id == trainerId));
+                this.Where(u => u.Person is Trainee &&
+                                ((Trainee)u.Person).Trainer != null &&
+                                ((Trainee)u.Person).Trainer.Id == trainerId));
         }
 
 
@@ -45,7 +46,7 @@ namespace Model
         public UsersList OrderByName()
         {
             return new UsersList(
-                this.OrderBy(u => u.FullName));
+                this.OrderBy(u => u.Person.FullName));
         }
 
 

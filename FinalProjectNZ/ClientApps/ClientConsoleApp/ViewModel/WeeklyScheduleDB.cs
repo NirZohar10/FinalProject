@@ -19,11 +19,20 @@ namespace ViewModel
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             WeeklySchedule weeklySchedule = entity as WeeklySchedule;
+
             weeklySchedule.Id = (int)reader["Id"];
-            weeklySchedule.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
-            weeklySchedule.Workout = new WorkoutDB().SelectById((int)reader["WorkoutId"]);
+
+            weeklySchedule.Trainee =
+                new TraineeDB().SelectById((int)reader["TraineeId"]);
+
+            weeklySchedule.Workout =
+                new WorkoutDB().SelectById((int)reader["WorkoutId"]);
+
             weeklySchedule.DayOfWeek = (int)reader["DayOfWeek"];
-            weeklySchedule.Notes = reader["Notes"] == DBNull.Value ? null : reader["Notes"].ToString();
+
+            weeklySchedule.Notes = reader["Notes"] == DBNull.Value
+                ? null : reader["Notes"].ToString();
+
             return weeklySchedule;
         }
 
@@ -95,6 +104,12 @@ namespace ViewModel
         {
             cmd.CommandText = "DELETE FROM WeeklySchedulesTbl WHERE Id = @Id";
             cmd.Parameters.AddWithValue("@Id", entity.Id);
+        }
+        public async Task<WeeklySchedulesList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM WeeklySchedulesTbl";
+
+            return new WeeklySchedulesList(await base.SelectAsync());
         }
     }
 }

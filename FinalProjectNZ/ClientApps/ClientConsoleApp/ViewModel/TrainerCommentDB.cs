@@ -19,12 +19,26 @@ namespace ViewModel
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             TrainerComment trainerComment = entity as TrainerComment;
+
             trainerComment.Id = (int)reader["Id"];
-            trainerComment.Trainer = new UserDB().SelectById((int)reader["TrainerId"]);
-            trainerComment.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
-            trainerComment.Workout = reader["WorkoutId"] == DBNull.Value ? null : new WorkoutDB().SelectById((int)reader["WorkoutId"]);
-            trainerComment.CommentText = reader["CommentText"].ToString();
+
+            trainerComment.Trainer =
+                new TrainerDB().SelectById((int)reader["TrainerId"]);
+
+            trainerComment.Trainee =
+                new TraineeDB().SelectById((int)reader["TraineeId"]);
+
+            if (reader["WorkoutId"] == DBNull.Value)
+                trainerComment.Workout = null;
+            else
+                trainerComment.Workout =
+                    new WorkoutDB().SelectById((int)reader["WorkoutId"]);
+
+            trainerComment.CommentText =
+                reader["CommentText"].ToString();
+
             trainerComment.CreatedAt = (DateTime)reader["CreatedAt"];
+
             return trainerComment;
         }
 
@@ -106,6 +120,12 @@ namespace ViewModel
         {
             cmd.CommandText = "DELETE FROM TrainerCommentsTbl WHERE Id = @Id";
             cmd.Parameters.AddWithValue("@Id", entity.Id);
+        }
+        public async Task<TrainerCommentsList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM TrainerCommentsTbl";
+
+            return new TrainerCommentsList(await base.SelectAsync());
         }
     }
 }

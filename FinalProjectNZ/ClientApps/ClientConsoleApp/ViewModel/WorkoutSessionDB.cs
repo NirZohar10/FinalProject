@@ -18,19 +18,26 @@ namespace ViewModel
 
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
-            WorkoutSession session = entity as WorkoutSession;
+            WorkoutSession workoutSession = entity as WorkoutSession;
 
-            session.Id = (int)reader["Id"];
-            session.Workout = new WorkoutDB().SelectById((int)reader["WorkoutId"]);
-            session.Trainee = new UserDB().SelectById((int)reader["TraineeId"]);
-            session.WorkoutDate = (DateTime)reader["WorkoutDate"];
-            session.IsCompleted = (bool)reader["IsCompleted"];
-            session.Visibility = reader["Visibility"].ToString();
+            workoutSession.Id = (int)reader["Id"];
 
-            if (reader["Notes"] != DBNull.Value)
-                session.Notes = reader["Notes"].ToString();
+            workoutSession.Workout =
+                new WorkoutDB().SelectById((int)reader["WorkoutId"]);
 
-            return session;
+            workoutSession.Trainee =
+                new TraineeDB().SelectById((int)reader["TraineeId"]);
+
+            workoutSession.WorkoutDate = (DateTime)reader["WorkoutDate"];
+
+            workoutSession.IsCompleted = (bool)reader["IsCompleted"];
+
+            workoutSession.Notes = reader["Notes"] == DBNull.Value
+                ? null : reader["Notes"].ToString();
+
+            workoutSession.Visibility = reader["Visibility"].ToString();
+
+            return workoutSession;
         }
 
         public WorkoutSessionsList SelectAll()
@@ -93,12 +100,14 @@ namespace ViewModel
         {
             command.CommandText =
                 "SELECT s.* FROM WorkoutSessionsTbl s " +
+                "INNER JOIN UsersTbl u ON s.TraineeId = u.PersonId " +
                 "WHERE s.IsCompleted = 1 " +
                 "AND s.Visibility IN ('Public', 'Friends') " +
-                "AND EXISTS (SELECT 1 FROM FriendshipsTbl f " +
+                "AND EXISTS (" +
+                "SELECT 1 FROM FriendshipsTbl f " +
                 "WHERE f.Status = 'Accepted' " +
-                "AND ((f.SenderId = @UserId AND f.ReceiverId = s.TraineeId) " +
-                "OR (f.ReceiverId = @UserId AND f.SenderId = s.TraineeId))) " +
+                "AND ((f.SenderId = @UserId AND f.ReceiverId = u.Id) " +
+                "OR (f.ReceiverId = @UserId AND f.SenderId = u.Id))) " +
                 "ORDER BY s.WorkoutDate DESC, s.Id DESC";
 
             command.Parameters.AddWithValue("@UserId", userId);
@@ -160,6 +169,12 @@ namespace ViewModel
                 "DELETE FROM WorkoutSessionsTbl WHERE Id = @Id";
 
             cmd.Parameters.AddWithValue("@Id", entity.Id);
+        }
+        public async Task<WorkoutSessionsList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM WorkoutSessionsTbl";
+
+            return new WorkoutSessionsList(await base.SelectAsync());
         }
     }
 }

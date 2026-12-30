@@ -12,177 +12,252 @@ namespace ClientConsoleApp
     {
         static void Main(string[] args)
         {
+            RunAsync().GetAwaiter().GetResult();
+            Console.ReadLine();
+        }
+
+        static async Task RunAsync()
+        {
             UserDB userDB = new UserDB();
+            TraineeDB traineeDB = new TraineeDB();
             WorkoutDB workoutDB = new WorkoutDB();
-            WorkoutExerciseDB workoutExerciseDB = new WorkoutExerciseDB();
-            WorkoutSessionDB sessionDB = new WorkoutSessionDB();
+            WorkoutExerciseDB workoutExerciseDB =
+                new WorkoutExerciseDB();
 
-            User testUser = new User();
+            WorkoutSessionDB sessionDB =
+                new WorkoutSessionDB();
 
-            Workout copiedWorkout = null;
-            Workout privateCopy = null;
+            ExerciseSetDB setDB = new ExerciseSetDB();
 
-            WorkoutSession publicSession = new WorkoutSession();
-            WorkoutSession privateSession = new WorkoutSession();
+            string suffix = Guid.NewGuid()
+                .ToString("N").Substring(0, 8);
+
+            Trainee trainee = new Trainee()
+            {
+                FullName = "History Test Trainee",
+                Email = "history" + suffix + "@example.com",
+                Trainer = null
+            };
+
+            User user = new User()
+            {
+                UserName = "history" + suffix,
+                PasswordHash = "TestPasswordHash",
+                Role = "Trainee",
+                Person = trainee
+            };
+
+            Workout workout1 = new Workout()
+            {
+                WorkoutName = "History Workout A",
+                Goal = "Test",
+                CreatedByUser = user,
+                AssignedTrainee = trainee
+            };
+
+            Workout workout2 = new Workout()
+            {
+                WorkoutName = "History Workout B",
+                Goal = "Test",
+                CreatedByUser = user,
+                AssignedTrainee = trainee
+            };
+
+            Exercise exercise =
+                new ExerciseDB().SelectAll().First();
+
+            WorkoutExercise exercise1 =
+                new WorkoutExercise()
+                {
+                    Workout = workout1,
+                    Exercise = exercise,
+                    OrderIndex = 1,
+                    TargetSetsCount = 3
+                };
+
+            WorkoutExercise exercise2 =
+                new WorkoutExercise()
+                {
+                    Workout = workout2,
+                    Exercise = exercise,
+                    OrderIndex = 1,
+                    TargetSetsCount = 2
+                };
+
+            WorkoutSession previousSession =
+                new WorkoutSession()
+                {
+                    Workout = workout1,
+                    Trainee = trainee,
+                    WorkoutDate = DateTime.Now.AddDays(-3),
+                    IsCompleted = true,
+                    Notes = "Previous workout",
+                    Visibility = "Private"
+                };
+
+            WorkoutSession otherSession =
+                new WorkoutSession()
+                {
+                    Workout = workout2,
+                    Trainee = trainee,
+                    WorkoutDate = DateTime.Now.AddDays(-2),
+                    IsCompleted = true,
+                    Notes = "Latest exercise",
+                    Visibility = "Private"
+                };
+
+            WorkoutSession currentSession =
+                new WorkoutSession()
+                {
+                    Workout = workout1,
+                    Trainee = trainee,
+                    WorkoutDate = DateTime.Now,
+                    IsCompleted = false,
+                    Visibility = "Private"
+                };
+
+            List<ExerciseSet> sets = new List<ExerciseSet>()
+            {
+                CreateSet(exercise1, previousSession, 1, 60, 10),
+                CreateSet(exercise1, previousSession, 2, 65, 9),
+                CreateSet(exercise1, previousSession, 3, 70, 8),
+
+                CreateSet(exercise2, otherSession, 1, 80, 10),
+                CreateSet(exercise2, otherSession, 2, 85, 8)
+            };
 
             try
             {
-                Console.WriteLine("=== USERNAME TEST ===");
+                BaseDB.ClearChanges();
 
-                User user1 = userDB.SelectByUserName("user4");
-                User user2 = userDB.SelectByUserName("user5");
+                // Queue all insert operations
 
-                Console.WriteLine("Username: " + user1.UserName);
-                Console.WriteLine("Full name: " + user1.FullName);
+                traineeDB.Insert(trainee);
+                userDB.Insert(user);
 
-                Console.WriteLine("Search results: " +
-                    userDB.SearchByUserName("user").Count);
+                workoutDB.Insert(workout1);
+                workoutDB.Insert(workout2);
 
-                // Insert a temporary user
+                workoutExerciseDB.Insert(exercise1);
+                workoutExerciseDB.Insert(exercise2);
 
-                string suffix = Guid.NewGuid().ToString("N");
+                sessionDB.Insert(previousSession);
+                sessionDB.Insert(otherSession);
+                sessionDB.Insert(currentSession);
 
-                testUser.FullName = "Test User";
-                testUser.Email = suffix + "@example.com";
-                testUser.UserName = "test_" + suffix;
-                testUser.PasswordHash = "TEST_ONLY";
-                testUser.Role = "Trainee";
-                testUser.Trainer = null;
+                foreach (ExerciseSet set in sets)
+                {
+                    setDB.Insert(set);
+                }
 
-                userDB.Insert(testUser);
+                int rows = await BaseDB.SaveChangesAsync();
 
-                Console.WriteLine("Inserted rows: " +
-                    userDB.SaveChanges());
+                Console.WriteLine("=== INSERT TEST ===");
+                Console.WriteLine("Inserted rows: " + rows);
+                Console.WriteLine("User ID: " + user.Id);
+                Console.WriteLine("Person ID: " + trainee.Id);
 
-                Console.WriteLine("New user ID: " + testUser.Id);
+                bool differentIds = user.Id != trainee.Id;
 
-                User selectedUser =
-                    userDB.SelectByUserName(testUser.UserName);
-
-                Console.WriteLine("User found: " +
-                    (selectedUser != null &&
-                     selectedUser.Id == testUser.Id));
-
-                // Update username
-
-                string oldUserName = testUser.UserName;
-
-                testUser.UserName = "updated_" + suffix;
-
-                userDB.Update(testUser);
-
-                Console.WriteLine("Updated rows: " +
-                    userDB.SaveChanges());
-
-                Console.WriteLine("New username found: " +
-                    (userDB.SelectByUserName(testUser.UserName)
-                    != null));
-
-                Console.WriteLine("Old username removed: " +
-                    (userDB.SelectByUserName(oldUserName)
-                    == null));
-
+                Console.WriteLine(
+                    "Different IDs: " + differentIds);
 
                 Console.WriteLine();
-                Console.WriteLine("=== COPY WORKOUT TEST ===");
+                Console.WriteLine("=== PREVIOUS SETS TEST ===");
 
-                Workout originalWorkout = workoutDB.SelectById(1);
+                double[] expectedWorkoutWeights =
+                    { 60, 65, 70 };
 
-                // Create a public workout session
+                double[] expectedExerciseWeights =
+                    { 80, 85 };
 
-                publicSession.Workout = originalWorkout;
-                publicSession.Trainee = user1;
-                publicSession.WorkoutDate = DateTime.Now;
-                publicSession.IsCompleted = true;
-                publicSession.Notes = "Test workout";
-                publicSession.Visibility = "Public";
+                int[] expectedWorkoutReps = { 10, 9, 8 };
+                int[] expectedExerciseReps = { 10, 8 };
 
-                sessionDB.Insert(publicSession);
-                sessionDB.SaveChanges();
+                bool allPassed = differentIds && rows == 15;
 
-                // Copy the public workout
-
-                copiedWorkout = workoutDB.CopySharedWorkout(
-                    publicSession.Id, user2.Id);
-
-                Console.WriteLine("Original workout: " +
-                    originalWorkout.WorkoutName);
-
-                Console.WriteLine("Copied workout: " +
-                    copiedWorkout.WorkoutName);
-
-                Console.WriteLine("Different ID: " +
-                    (originalWorkout.Id != copiedWorkout.Id));
-
-                Console.WriteLine("Correct creator: " +
-                    (copiedWorkout.CreatedByUser.Id == user2.Id));
-
-                Console.WriteLine("Correct trainee: " +
-                    (copiedWorkout.AssignedTrainee.Id == user2.Id));
-
-                WorkoutExercisesList originalExercises =
-                    workoutExerciseDB.SelectByWorkout(
-                        originalWorkout.Id);
-
-                WorkoutExercisesList copiedExercises =
-                    workoutExerciseDB.SelectByWorkout(
-                        copiedWorkout.Id);
-
-                Console.WriteLine("Original exercises: " +
-                    originalExercises.Count);
-
-                Console.WriteLine("Copied exercises: " +
-                    copiedExercises.Count);
-
-                bool sameExercises =
-                    originalExercises.Count == copiedExercises.Count;
-
-                if (sameExercises)
+                for (int i = 1; i <= 3; i++)
                 {
-                    for (int i = 0; i < originalExercises.Count; i++)
+                    ExerciseSet previousWorkout =
+                        setDB.SelectPreviousWorkoutSet(
+                            currentSession.Id,
+                            exercise1.Id,
+                            i);
+
+                    ExerciseSet previousExercise =
+                        setDB.SelectPreviousExerciseSet(
+                            currentSession.Id,
+                            exercise1.Id,
+                            i);
+
+                    bool workoutCorrect =
+                        previousWorkout != null &&
+                        previousWorkout.SetNumber == i &&
+                        previousWorkout.Weight ==
+                            expectedWorkoutWeights[i - 1] &&
+                        previousWorkout.Reps ==
+                            expectedWorkoutReps[i - 1] &&
+                        previousWorkout.Intensity == "RIR 2" &&
+                        previousWorkout.WorkoutSession.Id ==
+                            previousSession.Id;
+
+                    bool exerciseCorrect;
+
+                    if (i <= 2)
                     {
-                        if (originalExercises[i].Exercise.Id !=
-                            copiedExercises[i].Exercise.Id ||
-                            originalExercises[i].OrderIndex !=
-                            copiedExercises[i].OrderIndex ||
-                            originalExercises[i].TargetSetsCount !=
-                            copiedExercises[i].TargetSetsCount)
-                        {
-                            sameExercises = false;
-                        }
+                        exerciseCorrect =
+                            previousExercise != null &&
+                            previousExercise.SetNumber == i &&
+                            previousExercise.Weight ==
+                                expectedExerciseWeights[i - 1] &&
+                            previousExercise.Reps ==
+                                expectedExerciseReps[i - 1] &&
+                            previousExercise.Intensity == "RIR 2" &&
+                            previousExercise.WorkoutSession.Id ==
+                                otherSession.Id;
+                    }
+                    else
+                    {
+                        exerciseCorrect =
+                            previousExercise == null;
+                    }
+
+                    Console.WriteLine();
+                    Console.WriteLine("Set number: " + i);
+
+                    Console.WriteLine(
+                        "Previous workout: " +
+                        FormatSet(previousWorkout));
+
+                    Console.WriteLine(
+                        "Previous exercise: " +
+                        FormatSet(previousExercise));
+
+                    Console.WriteLine(
+                        "Workout result correct: " +
+                        workoutCorrect);
+
+                    Console.WriteLine(
+                        "Exercise result correct: " +
+                        exerciseCorrect);
+
+                    if (!workoutCorrect || !exerciseCorrect)
+                    {
+                        allPassed = false;
                     }
                 }
 
-                Console.WriteLine("Exercises copied correctly: " +
-                    sameExercises);
-
-
                 Console.WriteLine();
-                Console.WriteLine("=== PRIVATE WORKOUT TEST ===");
 
-                // Create a private workout session
-
-                privateSession.Workout = originalWorkout;
-                privateSession.Trainee = user1;
-                privateSession.WorkoutDate = DateTime.Now;
-                privateSession.IsCompleted = true;
-                privateSession.Notes = "Private test";
-                privateSession.Visibility = "Private";
-
-                sessionDB.Insert(privateSession);
-                sessionDB.SaveChanges();
-
-                try
+                if (allPassed)
                 {
-                    privateCopy = workoutDB.CopySharedWorkout(
-                        privateSession.Id, user2.Id);
-
-                    Console.WriteLine("Private copy blocked: " +
-                        (privateCopy == null));
+                    Console.WriteLine(
+                        "ALL HISTORY TESTS PASSED");
                 }
-                catch (InvalidOperationException)
+                else
                 {
-                    Console.WriteLine("Private copy blocked: True");
+                    Console.WriteLine(
+                        "HISTORY TEST FAILED");
                 }
             }
             catch (Exception ex)
@@ -191,79 +266,111 @@ namespace ClientConsoleApp
             }
             finally
             {
+                BaseDB.ClearChanges();
+
+                // Delete test data in reverse order
+
+                foreach (ExerciseSet set in sets)
+                {
+                    if (set.Id > 0)
+                        setDB.Delete(set);
+                }
+
+                if (currentSession.Id > 0)
+                    sessionDB.Delete(currentSession);
+
+                if (otherSession.Id > 0)
+                    sessionDB.Delete(otherSession);
+
+                if (previousSession.Id > 0)
+                    sessionDB.Delete(previousSession);
+
+                if (exercise2.Id > 0)
+                    workoutExerciseDB.Delete(exercise2);
+
+                if (exercise1.Id > 0)
+                    workoutExerciseDB.Delete(exercise1);
+
+                if (workout2.Id > 0)
+                    workoutDB.Delete(workout2);
+
+                if (workout1.Id > 0)
+                    workoutDB.Delete(workout1);
+
+                if (user.Id > 0)
+                    userDB.Delete(user);
+
+                if (trainee.Id > 0)
+                    traineeDB.Delete(trainee);
+
                 Console.WriteLine();
                 Console.WriteLine("=== CLEANUP ===");
 
                 try
                 {
-                    DeleteCopiedWorkout(copiedWorkout);
-                    DeleteCopiedWorkout(privateCopy);
+                    int deletedRows =
+                        await BaseDB.SaveChangesAsync();
 
-                    WorkoutSessionDB cleanupSessionDB =
-                        new WorkoutSessionDB();
-
-                    if (publicSession.Id > 0)
-                        cleanupSessionDB.Delete(publicSession);
-
-                    if (privateSession.Id > 0)
-                        cleanupSessionDB.Delete(privateSession);
-
-                    cleanupSessionDB.SaveChanges();
-
-                    if (testUser.Id > 0)
-                    {
-                        UserDB cleanupUserDB = new UserDB();
-
-                        cleanupUserDB.Delete(testUser);
-                        cleanupUserDB.SaveChanges();
-                    }
-
-                    Console.WriteLine("Cleanup successful");
+                    Console.WriteLine(
+                        "Deleted rows: " + deletedRows);
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("Cleanup error: " + ex.Message);
+                    Console.WriteLine(
+                        "Cleanup error: " + ex.Message);
                 }
             }
 
             Console.WriteLine();
             Console.WriteLine("=== FINAL COUNTS ===");
 
-            Console.WriteLine("Users: " +
-                new UserDB().SelectAll().Count);
+            Console.WriteLine(
+                "Users: " + userDB.SelectAll().Count);
 
-            Console.WriteLine("Workouts: " +
-                new WorkoutDB().SelectAll().Count);
+            Console.WriteLine(
+                "Trainees: " + traineeDB.SelectAll().Count);
 
-            Console.WriteLine("Workout exercises: " +
-                new WorkoutExerciseDB().SelectAll().Count);
+            Console.WriteLine(
+                "Workouts: " + workoutDB.SelectAll().Count);
 
-            Console.WriteLine("Sessions: " +
-                new WorkoutSessionDB().SelectAll().Count);
+            Console.WriteLine(
+                "Workout exercises: " +
+                workoutExerciseDB.SelectAll().Count);
 
-            Console.ReadLine();
+            Console.WriteLine(
+                "Sessions: " + sessionDB.SelectAll().Count);
+
+            Console.WriteLine(
+                "Exercise sets: " + setDB.SelectAll().Count);
         }
 
-        static void DeleteCopiedWorkout(Workout workout)
+        static ExerciseSet CreateSet(
+            WorkoutExercise exercise,
+            WorkoutSession session,
+            int setNumber,
+            double weight,
+            int reps)
         {
-            if (workout == null || workout.Id == 0)
-                return;
-
-            WorkoutExerciseDB exerciseDB = new WorkoutExerciseDB();
-            WorkoutDB workoutDB = new WorkoutDB();
-
-            WorkoutExercisesList exercises =
-                exerciseDB.SelectByWorkout(workout.Id);
-
-            foreach (WorkoutExercise exercise in exercises)
+            return new ExerciseSet()
             {
-                exerciseDB.Delete(exercise);
-            }
+                WorkoutExercise = exercise,
+                WorkoutSession = session,
+                SetNumber = setNumber,
+                Weight = weight,
+                Reps = reps,
+                SetType = "Normal",
+                Intensity = "RIR 2"
+            };
+        }
 
-            exerciseDB.SaveChanges();
+        static string FormatSet(ExerciseSet set)
+        {
+            if (set == null)
+                return "No previous set";
 
-            workoutDB.Delete(workout);
-            workoutDB.SaveChanges();
+            return set.Weight + " kg x " +
+                set.Reps + " reps, " +
+                set.Intensity;
         }
     }
 }

@@ -149,5 +149,11 @@ namespace ViewModel
 
             cmd.Parameters.AddWithValue("@Id", entity.Id);
         }
+        public async Task<FriendshipsList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM FriendshipsTbl";
+
+            return new FriendshipsList(await base.SelectAsync());
+        }
     }
 }

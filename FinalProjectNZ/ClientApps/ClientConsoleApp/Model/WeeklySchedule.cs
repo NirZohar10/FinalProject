@@ -8,12 +8,12 @@ namespace Model
 {
     public class WeeklySchedule : BaseEntity
     {
-        private User trainee;
+        private Trainee trainee;
         private Workout workout;
         private int dayOfWeek;
         private string notes;
 
-        public User Trainee
+        public Trainee Trainee
         {
             get { return trainee; }
             set { trainee = value; }

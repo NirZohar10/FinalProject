@@ -21,20 +21,16 @@ namespace ViewModel
             Workout workout = entity as Workout;
 
             workout.Id = (int)reader["Id"];
+            workout.WorkoutName = reader["WorkoutName"].ToString();
 
-            workout.WorkoutName =
-                reader["WorkoutName"].ToString();
+            workout.Goal = reader["Goal"] == DBNull.Value
+                ? null : reader["Goal"].ToString();
 
-            if (reader["Goal"] == DBNull.Value)
-                workout.Goal = null;
-            else
-                workout.Goal = reader["Goal"].ToString();
+            workout.CreatedByUser =
+                new UserDB().SelectById((int)reader["CreatedByUserId"]);
 
-            workout.CreatedByUser = new UserDB()
-                .SelectById((int)reader["CreatedByUserId"]);
-
-            workout.AssignedTrainee = new UserDB()
-                .SelectById((int)reader["AssignedTraineeId"]);
+            workout.AssignedTrainee =
+                new TraineeDB().SelectById((int)reader["AssignedTraineeId"]);
 
             return workout;
         }
@@ -123,17 +119,23 @@ namespace ViewModel
                     "Workout session or user not found.");
             }
 
+            Trainee trainee = user.Person as Trainee;
+
+            if (trainee == null)
+            {
+                throw new InvalidOperationException(
+                    "Only trainees can copy workouts for themselves.");
+            }
+
             if (!session.IsCompleted)
             {
                 throw new InvalidOperationException(
                     "Workout session is not completed.");
             }
 
-            // Check visibility
-
             bool canCopy = false;
 
-            if (session.Trainee.Id == userId)
+            if (session.Trainee.Id == trainee.Id)
                 canCopy = true;
 
             else if (session.Visibility == "Public")
@@ -141,14 +143,19 @@ namespace ViewModel
 
             else if (session.Visibility == "Friends")
             {
-                Friendship friendship =
-                    new FriendshipDB().SelectBetween(
-                        session.Trainee.Id, userId);
+                User owner =
+                    new UserDB().SelectByPersonId(session.Trainee.Id);
 
-                if (friendship != null &&
-                    friendship.Status == "Accepted")
+                if (owner != null)
                 {
-                    canCopy = true;
+                    Friendship friendship =
+                        new FriendshipDB().SelectBetween(owner.Id, userId);
+
+                    if (friendship != null &&
+                        friendship.Status == "Accepted")
+                    {
+                        canCopy = true;
+                    }
                 }
             }
 
@@ -158,21 +165,14 @@ namespace ViewModel
                     "User cannot copy this workout.");
             }
 
-            // Create the new workout
-
             Workout originalWorkout = session.Workout;
 
             Workout newWorkout = new Workout();
 
             newWorkout.WorkoutName = originalWorkout.WorkoutName;
-
             newWorkout.Goal = originalWorkout.Goal;
-
             newWorkout.CreatedByUser = user;
-
-            newWorkout.AssignedTrainee = user;
-
-            // Get exercises from original workout
+            newWorkout.AssignedTrainee = trainee;
 
             WorkoutExercisesList originalExercises =
                 new WorkoutExerciseDB().SelectByWorkout(
@@ -187,13 +187,9 @@ namespace ViewModel
                     WorkoutExercise newExercise = new WorkoutExercise();
 
                     newExercise.Workout = newWorkout;
-
                     newExercise.Exercise = original.Exercise;
-
                     newExercise.OrderIndex = original.OrderIndex;
-
-                    newExercise.TargetSetsCount =
-                        original.TargetSetsCount;
+                    newExercise.TargetSetsCount = original.TargetSetsCount;
 
                     inserted.Add(new ChangeEntity(
                         CreateCopyExerciseSQL, newExercise, true));
@@ -319,6 +315,12 @@ namespace ViewModel
                 "DELETE FROM WorkoutsTbl WHERE Id = @Id";
 
             cmd.Parameters.AddWithValue("@Id", entity.Id);
+        }
+        public async Task<WorkoutsList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT * FROM WorkoutsTbl";
+
+            return new WorkoutsList(await base.SelectAsync());
         }
     }
 }

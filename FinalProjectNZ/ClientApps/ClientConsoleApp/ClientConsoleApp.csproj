@@ -67,9 +67,11 @@
     <Compile Include="Model\FriendshipsList.cs" />
     <Compile Include="Model\Person.cs" />
     <Compile Include="Model\Trainee.cs" />
+    <Compile Include="Model\TraineesList.cs" />
     <Compile Include="Model\Trainer.cs" />
     <Compile Include="Model\TrainerComment.cs" />
     <Compile Include="Model\TrainerCommentsList.cs" />
+    <Compile Include="Model\TrainersList.cs" />
     <Compile Include="Model\User.cs" />
     <Compile Include="Model\UsersList.cs" />
     <Compile Include="Model\WeeklySchedule.cs" />
@@ -92,7 +94,9 @@
     <Compile Include="ViewModel\ExerciseSetDB.cs" />
     <Compile Include="ViewModel\FriendshipDB.cs" />
     <Compile Include="ViewModel\PersonDB.cs" />
+    <Compile Include="ViewModel\TraineeDB.cs" />
     <Compile Include="ViewModel\TrainerCommentDB.cs" />
+    <Compile Include="ViewModel\TrainerDB.cs" />
     <Compile Include="ViewModel\UserDB.cs" />
     <Compile Include="ViewModel\WeeklyScheduleDB.cs" />
     <Compile Include="ViewModel\WorkoutCommentDB.cs" />
@@ -121,6 +125,7 @@
     <Content Include="Queries\MigrateRoles.sql" />
     <Content Include="Queries\MigrateSocial.sql" />
     <Content Include="Queries\MigrateUserName.sql" />
+    <Content Include="Queries\MigrateUserPerson.sql" />
     <Content Include="Queries\VerifyPerson.sql" />
     <Content Include="Queries\VerifySocial.sql" />
   </ItemGroup>
