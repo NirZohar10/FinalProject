@@ -52,7 +52,7 @@
   <Class Name="Model.User" Collapsed="true">
     <Position X="9" Y="1.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AACAAAAAAAAAAAAAEAAAAJAAAACAAAAAAQAAAAEAgAA=</HashCode>
+      <HashCode>AICAAAAAAAAAAAAEEAAAABAAAAAAAAAAAQAAAAGAgAA=</HashCode>
       <FileName>Model\User.cs</FileName>
     </TypeIdentifier>
   </Class>
@@ -166,6 +166,34 @@
     <TypeIdentifier>
       <HashCode>AAAAAAAAAAAAAAAAAAQgAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>Model\WorkoutCommentsList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.Trainee" Collapsed="true">
+    <Position X="3.5" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAIAAAACAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\Trainee.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.TraineesList" Collapsed="true">
+    <Position X="6.5" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\TraineesList.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.Trainer" Collapsed="true">
+    <Position X="5.5" Y="6" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\Trainer.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Model.TrainersList" Collapsed="true">
+    <Position X="10.5" Y="7" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\TrainersList.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Font Name="Segoe UI" Size="9" />

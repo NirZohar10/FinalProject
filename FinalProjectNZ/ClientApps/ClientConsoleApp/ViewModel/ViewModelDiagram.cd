@@ -3,75 +3,74 @@
   <Class Name="ViewModel.BaseDB">
     <Position X="5.25" Y="0.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>gAQAAEAAAAAQAAgACAABAAAAAlUAAAAAAAAAYEBSQAA=</HashCode>
+      <HashCode>gAQAAEAAAAAQAEgICAABAAAAAkUAAAAAAAAAYEBSQAA=</HashCode>
       <FileName>ViewModel\BaseDB.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
       <Field Name="inserted" />
       <Field Name="updated" />
-      <Field Name="deleted" />
     </ShowAsCollectionAssociation>
   </Class>
   <Class Name="ViewModel.ExerciseDB" Collapsed="true">
     <Position X="7.5" Y="2.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAIAAACAQAAAAAAAAAAAAAkAAAAAACAAAAABCAAA=</HashCode>
+      <HashCode>AAAAAIAAACEQAAAAAAAAAAAAAkAAAAAACAAAAABCAAA=</HashCode>
       <FileName>ViewModel\ExerciseDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.ExerciseSetDB" Collapsed="true">
     <Position X="2.75" Y="2.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAACAQAAAQAAAAAAAAAkAAAAAAAQAAAABCAAg=</HashCode>
+      <HashCode>AAAAAAAAACEQAAAQAAAAAAAAAkAAAAAAAQAAAABCAAg=</HashCode>
       <FileName>ViewModel\ExerciseSetDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.TrainerCommentDB" Collapsed="true">
     <Position X="1" Y="1.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAACAQAAAABAAAAAAAAkAAAAAgAAAAAABCAAA=</HashCode>
+      <HashCode>AAAAAAAAACEQAAAABAAAAAAAAkAAAAAgAAAAAABCAAA=</HashCode>
       <FileName>ViewModel\TrainerCommentDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.UserDB" Collapsed="true">
     <Position X="8" Y="1" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAQAgEAAACAQAAAAAACEAAAAEkEAABAgCAAAAABCAAA=</HashCode>
+      <HashCode>AAAAgAAAACEQAAAACACEAAAAEkAAABAgCAAgAABCAAA=</HashCode>
       <FileName>ViewModel\UserDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.WeeklyScheduleDB" Collapsed="true">
     <Position X="7.75" Y="3.5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAIAACAQAAAAAAAAAAAAAkAAAAAgAAAAAABCAAA=</HashCode>
+      <HashCode>AAAAAAIAACEQAAAAAAAAAAAAAkAAAAAgAAAAAABCAAA=</HashCode>
       <FileName>ViewModel\WeeklyScheduleDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.WorkoutDB" Collapsed="true">
     <Position X="2" Y="4.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAACCQAAAAAAAAAAAAAkACAAAgCAAQAABCAAA=</HashCode>
+      <HashCode>AAAAAAAAACGQAAAAAAAAAAAAAkACAAAgCAAQAABCAAA=</HashCode>
       <FileName>ViewModel\WorkoutDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.WorkoutExerciseDB" Collapsed="true">
     <Position X="0.5" Y="3.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAACAQAAAABAAAAAAAAkAAAAAAAAAAAABCAAA=</HashCode>
+      <HashCode>AAAAAAAAACEQAAAABAAAAAAAAkAAAAAAAAAAAABCAAA=</HashCode>
       <FileName>ViewModel\WorkoutExerciseDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.WorkoutSessionDB" Collapsed="true">
     <Position X="9.5" Y="4" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAEACAQAAAABAAAAAAAAkAAAAAgACIAAABCAAA=</HashCode>
+      <HashCode>AAAAAAAEACEQAAAABAAAAAAAAkAAAAAgACIAAABCAAA=</HashCode>
       <FileName>ViewModel\WorkoutSessionDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.ChangeEntity">
     <Position X="10" Y="1.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>EAAAABAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAA=</HashCode>
+      <HashCode>EAAAABAAAAAAQAAAAAAAQAAAAEAAAAAAAAAAAABAAAA=</HashCode>
       <FileName>ViewModel\ChangeEntity.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
@@ -81,29 +80,43 @@
   <Class Name="ViewModel.PersonDB" Collapsed="true">
     <Position X="6.75" Y="6" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAQAAAAAAAAAAAAAkAAAAAAAAAAAABAAAA=</HashCode>
+      <HashCode>AAAAAAAAAAAQAAAAAAAAAAAAAkAAAAAAAAAgAABCAAA=</HashCode>
       <FileName>ViewModel\PersonDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.FriendshipDB" Collapsed="true">
     <Position X="3.25" Y="6" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>QAAAAAAAgCAQAAAAAAQAAAAAAkAAAAAAAAAAIABCAAA=</HashCode>
+      <HashCode>QAAAAAAAgCEQAAAAAAQAAAAAAkAAAAAAAAAAIABCAAA=</HashCode>
       <FileName>ViewModel\FriendshipDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.WorkoutLikeDB" Collapsed="true">
     <Position X="5" Y="6.25" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAACAQAAAAAAAAQAAAAkAAAAAAAAAAIABCAAg=</HashCode>
+      <HashCode>AAAAAAAAACEQAAAAAAAAQAAAAkAAAAAAAAAAIABCAAg=</HashCode>
       <FileName>ViewModel\WorkoutLikeDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="ViewModel.WorkoutCommentDB" Collapsed="true">
     <Position X="7.75" Y="5" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAACAQAAAAAAAAAAAAAkAAAAAAAAAAIABCAAg=</HashCode>
+      <HashCode>AAAAAAAAACEQAAAAAAAAAAAAAkAAAAAAAAAAIABCAAg=</HashCode>
       <FileName>ViewModel\WorkoutCommentDB.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ViewModel.TrainerDB" Collapsed="true">
+    <Position X="8.75" Y="7" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAAACEQAAAAAAAAAAAAAEEAAAAAAAAAAAACAAA=</HashCode>
+      <FileName>ViewModel\TrainerDB.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ViewModel.TraineeDB" Collapsed="true">
+    <Position X="6.25" Y="7.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAEAAACEQAAAAAAAAAAAAAkEAAAAgAAAAAABCAAA=</HashCode>
+      <FileName>ViewModel\TraineeDB.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Delegate Name="ViewModel.CreateSql">

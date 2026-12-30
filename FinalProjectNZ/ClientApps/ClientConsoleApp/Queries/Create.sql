@@ -1,41 +1,8 @@
 ﻿-- GymTracker database creation
 -- Run only on a new, empty database.
 
-SET XACT_ABORT ON;
 
-IF EXISTS
-(
-    SELECT 1
-    FROM sys.tables
-    WHERE schema_id = SCHEMA_ID('dbo')
-    AND name IN
-    (
-        'PersonTbl',
-        'TrainerTbl',
-        'TraineeTbl',
-        'UsersTbl',
-        'ExercisesTbl',
-        'WorkoutsTbl',
-        'WorkoutExercisesTbl',
-        'WorkoutSessionsTbl',
-        'ExerciseSetsTbl',
-        'WeeklySchedulesTbl',
-        'TrainerCommentsTbl',
-        'FriendshipsTbl',
-        'WorkoutLikesTbl',
-        'WorkoutCommentsTbl'
-    )
-)
-BEGIN
-    RAISERROR('GymTracker tables already exist.', 16, 1);
-    RETURN;
-END;
-
-BEGIN TRY
-
-    BEGIN TRANSACTION;
-
-    CREATE TABLE dbo.PersonTbl
+    CREATE TABLE PersonTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         FullName NVARCHAR(100) NOT NULL,
@@ -43,54 +10,48 @@ BEGIN TRY
     );
 
 
-    CREATE TABLE dbo.TrainerTbl
+    CREATE TABLE TrainerTbl
     (
         Id INT PRIMARY KEY,
 
-        FOREIGN KEY (Id)
-            REFERENCES dbo.PersonTbl(Id)
+        FOREIGN KEY (Id) REFERENCES PersonTbl(Id)
     );
 
 
-    CREATE TABLE dbo.TraineeTbl
+    CREATE TABLE TraineeTbl
     (
         Id INT PRIMARY KEY,
         TrainerId INT NULL,
 
-        FOREIGN KEY (Id)
-            REFERENCES dbo.PersonTbl(Id),
-
-        FOREIGN KEY (TrainerId)
-            REFERENCES dbo.TrainerTbl(Id)
+        FOREIGN KEY (Id) REFERENCES PersonTbl(Id),
+        FOREIGN KEY (TrainerId) REFERENCES TrainerTbl(Id)
     );
 
 
-    CREATE TABLE dbo.UsersTbl
+    CREATE TABLE UsersTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         PersonId INT NOT NULL UNIQUE,
         UserName NVARCHAR(50) NOT NULL UNIQUE,
         PasswordHash NVARCHAR(255) NOT NULL,
-        Role NVARCHAR(20) NOT NULL,
+        [Role] NVARCHAR(20) NOT NULL,
 
-        FOREIGN KEY (PersonId)
-            REFERENCES dbo.PersonTbl(Id),
-
+        FOREIGN KEY (PersonId) REFERENCES PersonTbl(Id),
         CHECK (Role IN ('Admin', 'Trainer', 'Trainee'))
     );
 
 
-    CREATE TABLE dbo.ExercisesTbl
+    CREATE TABLE ExercisesTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         ExerciseName NVARCHAR(100) NOT NULL,
         MuscleGroup NVARCHAR(50) NOT NULL,
-        Description NVARCHAR(1000),
+        [Description] NVARCHAR(1000),
         MediaUrl NVARCHAR(500)
     );
 
 
-    CREATE TABLE dbo.WorkoutsTbl
+    CREATE TABLE WorkoutsTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         WorkoutName NVARCHAR(100) NOT NULL,
@@ -99,14 +60,14 @@ BEGIN TRY
         AssignedTraineeId INT NOT NULL,
 
         FOREIGN KEY (CreatedByUserId)
-            REFERENCES dbo.UsersTbl(Id),
+            REFERENCES UsersTbl(Id),
 
         FOREIGN KEY (AssignedTraineeId)
-            REFERENCES dbo.TraineeTbl(Id)
+            REFERENCES TraineeTbl(Id)
     );
 
 
-    CREATE TABLE dbo.WorkoutExercisesTbl
+    CREATE TABLE WorkoutExercisesTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         WorkoutId INT NOT NULL,
@@ -115,10 +76,10 @@ BEGIN TRY
         TargetSetsCount INT NOT NULL,
 
         FOREIGN KEY (WorkoutId)
-            REFERENCES dbo.WorkoutsTbl(Id),
+            REFERENCES WorkoutsTbl(Id),
 
         FOREIGN KEY (ExerciseId)
-            REFERENCES dbo.ExercisesTbl(Id),
+            REFERENCES ExercisesTbl(Id),
 
         CHECK (OrderIndex > 0),
         CHECK (TargetSetsCount > 0),
@@ -127,7 +88,7 @@ BEGIN TRY
     );
 
 
-    CREATE TABLE dbo.WorkoutSessionsTbl
+    CREATE TABLE WorkoutSessionsTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         WorkoutId INT NOT NULL,
@@ -138,10 +99,10 @@ BEGIN TRY
         Visibility NVARCHAR(20) NOT NULL DEFAULT 'Private',
 
         FOREIGN KEY (WorkoutId)
-            REFERENCES dbo.WorkoutsTbl(Id),
+            REFERENCES WorkoutsTbl(Id),
 
         FOREIGN KEY (TraineeId)
-            REFERENCES dbo.TraineeTbl(Id),
+            REFERENCES TraineeTbl(Id),
 
         CHECK
         (
@@ -150,7 +111,7 @@ BEGIN TRY
     );
 
 
-    CREATE TABLE dbo.ExerciseSetsTbl
+    CREATE TABLE ExerciseSetsTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         WorkoutExerciseId INT NOT NULL,
@@ -162,10 +123,10 @@ BEGIN TRY
         Intensity NVARCHAR(30),
 
         FOREIGN KEY (WorkoutExerciseId)
-            REFERENCES dbo.WorkoutExercisesTbl(Id),
+            REFERENCES WorkoutExercisesTbl(Id),
 
         FOREIGN KEY (WorkoutSessionId)
-            REFERENCES dbo.WorkoutSessionsTbl(Id),
+            REFERENCES WorkoutSessionsTbl(Id),
 
         CHECK (SetNumber > 0),
         CHECK (Weight >= 0),
@@ -180,7 +141,7 @@ BEGIN TRY
     );
 
 
-    CREATE TABLE dbo.WeeklySchedulesTbl
+    CREATE TABLE WeeklySchedulesTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         TraineeId INT NOT NULL,
@@ -189,16 +150,16 @@ BEGIN TRY
         Notes NVARCHAR(500),
 
         FOREIGN KEY (TraineeId)
-            REFERENCES dbo.TraineeTbl(Id),
+            REFERENCES TraineeTbl(Id),
 
         FOREIGN KEY (WorkoutId)
-            REFERENCES dbo.WorkoutsTbl(Id),
+            REFERENCES WorkoutsTbl(Id),
 
         CHECK (DayOfWeek BETWEEN 1 AND 7)
     );
 
 
-    CREATE TABLE dbo.TrainerCommentsTbl
+    CREATE TABLE TrainerCommentsTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         TrainerId INT NOT NULL,
@@ -208,17 +169,17 @@ BEGIN TRY
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
         FOREIGN KEY (TrainerId)
-            REFERENCES dbo.TrainerTbl(Id),
+            REFERENCES TrainerTbl(Id),
 
         FOREIGN KEY (TraineeId)
-            REFERENCES dbo.TraineeTbl(Id),
+            REFERENCES TraineeTbl(Id),
 
         FOREIGN KEY (WorkoutId)
-            REFERENCES dbo.WorkoutsTbl(Id)
+            REFERENCES WorkoutsTbl(Id)
     );
 
 
-    CREATE TABLE dbo.FriendshipsTbl
+    CREATE TABLE FriendshipsTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         SenderId INT NOT NULL,
@@ -243,10 +204,10 @@ BEGIN TRY
         ) PERSISTED,
 
         FOREIGN KEY (SenderId)
-            REFERENCES dbo.UsersTbl(Id),
+            REFERENCES UsersTbl(Id),
 
         FOREIGN KEY (ReceiverId)
-            REFERENCES dbo.UsersTbl(Id),
+            REFERENCES UsersTbl(Id),
 
         CHECK (SenderId <> ReceiverId),
 
@@ -259,7 +220,7 @@ BEGIN TRY
     );
 
 
-    CREATE TABLE dbo.WorkoutLikesTbl
+    CREATE TABLE WorkoutLikesTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         UserId INT NOT NULL,
@@ -267,16 +228,16 @@ BEGIN TRY
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
         FOREIGN KEY (UserId)
-            REFERENCES dbo.UsersTbl(Id),
+            REFERENCES UsersTbl(Id),
 
         FOREIGN KEY (WorkoutSessionId)
-            REFERENCES dbo.WorkoutSessionsTbl(Id),
+            REFERENCES WorkoutSessionsTbl(Id),
 
         UNIQUE (UserId, WorkoutSessionId)
     );
 
 
-    CREATE TABLE dbo.WorkoutCommentsTbl
+    CREATE TABLE WorkoutCommentsTbl
     (
         Id INT IDENTITY(1,1) PRIMARY KEY,
         UserId INT NOT NULL,
@@ -285,28 +246,13 @@ BEGIN TRY
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 
         FOREIGN KEY (UserId)
-            REFERENCES dbo.UsersTbl(Id),
+            REFERENCES UsersTbl(Id),
 
         FOREIGN KEY (WorkoutSessionId)
-            REFERENCES dbo.WorkoutSessionsTbl(Id),
+            REFERENCES WorkoutSessionsTbl(Id),
 
         CHECK (LEN(LTRIM(RTRIM(CommentText))) > 0)
     );
 
 
-    COMMIT TRANSACTION;
-
-    PRINT 'Database tables created successfully.';
-
-END TRY
-BEGIN CATCH
-
-    IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
-
-    DECLARE @ErrorMessage NVARCHAR(4000);
-    SET @ErrorMessage = ERROR_MESSAGE();
-
-    RAISERROR('%s', 16, 1, @ErrorMessage);
-
-END CATCH;
+  
